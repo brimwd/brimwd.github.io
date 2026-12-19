@@ -29,6 +29,89 @@
 <link rel="stylesheet" type="text/css" href="case-study-showcase.css">
 <link rel="stylesheet" type="text/css" href="case-study-grid.css">
 <script type="text/javascript" src="js/case-study-showcase.js" defer></script>
+<script type="text/javascript">
+let copyToastTimer;
+
+async function copyLink(event) {
+  if (event) event.preventDefault();
+  const email = 'hello@brownjuice.co';
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(email);
+      copied = true;
+    } catch (err) {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    const tempInput = document.createElement('textarea');
+    tempInput.value = email;
+    tempInput.setAttribute('readonly', '');
+    tempInput.style.position = 'fixed';
+    tempInput.style.opacity = '0';
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    try {
+      copied = document.execCommand('copy');
+    } catch (err) {
+      copied = false;
+    }
+    document.body.removeChild(tempInput);
+  }
+
+  if (copied) {
+    showCopyToast('Copied', true);
+    const icon = document.querySelector('#copy-email i');
+    if (icon) {
+      icon.classList.remove('fa-regular', 'fa-copy');
+      icon.classList.add('fa-solid', 'fa-check');
+      setTimeout(() => {
+        icon.classList.remove('fa-solid', 'fa-check');
+        icon.classList.add('fa-regular', 'fa-copy');
+      }, 1500);
+    }
+  } else {
+    showCopyToast('Copy failed', false);
+  }
+}
+
+function showCopyToast(message, isSuccess) {
+  const trigger = document.getElementById('copy-email');
+  let toast = document.getElementById('copy-toast');
+  if (!toast) {
+    toast = document.createElement('span');
+    toast.id = 'copy-toast';
+    toast.className = 'copy-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
+    (trigger || document.body).appendChild(toast);
+  }
+  toast.textContent = '';
+  if (isSuccess) {
+    const check = document.createElement('i');
+    check.className = 'fa-solid fa-check';
+    check.setAttribute('aria-hidden', 'true');
+    toast.appendChild(check);
+    toast.classList.add('success');
+
+  } else { // copy failed
+    toast.classList.add('failure');
+    trigger.disabled()
+  }
+  toast.appendChild(document.createTextNode(message));
+  setTimeout(() => { // micro-delay to allow animation
+  	toast.classList.add('is-visible');
+  }, 10);
+  clearTimeout(copyToastTimer);
+  copyToastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 3000);
+}
+</script>
 </head>
 <body>
 	<header id="overview">
@@ -393,10 +476,12 @@
 		<h5>Thanks for stopping by</h5>
 		<p>Open to senior design leadership, creative direction, and strategic advisory conversations.</p>
 		<p>Reach out directly or pass this along to someone building a design organization.</p>
-		<a href="mailto:hello@brownjuice.co"><i class="fa-regular fa-envelope" aria-hidden="true"></i> hello@brownjuice.co</a>
-		<a href="https://drive.google.com/file/d/1SNtQxKkpeBYXN4_sHEjPtarhulG4hP-w/view?usp=share_link" target="_blank">CV Summary</a>
-		<a href="https://drive.google.com/file/d/1-3mVIFYvh6TezHjToEe2CNRQhKogvven/view?usp=share_link" target="_blank">R&eacute;sum&eacute;</a>
-		<a href="https://linkedin.com/in/donahuebrian/" target="_blank">LinkedIn</a>
+		<p>
+			<span>hello@brownjuice.co</span>
+			<a id="copy-email" href="#" role="button" onclick="copyLink(event)" aria-label="Copy email address" title="Copy email address">c<i class="fa-regular fa-copy" aria-hidden="true"></i></a>
+			<a href="mailto:hello@brownjuice.co" aria-label="Send email" title="Send email"><i class="fa-regular fa-envelope" aria-hidden="true"></i></a>
+			<a href="https://linkedin.com/in/donahuebrian/" target="_blank">LinkedIn</a>
+		</p>
 	</footer>
 </body>
 </html>
