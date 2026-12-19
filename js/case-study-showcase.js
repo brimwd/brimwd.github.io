@@ -908,44 +908,197 @@
   }
 
   /**
-   * Mouse-position-responsive 3D perspective & reactive shadow for bottom `.flex-grid` cards.
+   * Smooth requestAnimationFrame-driven 3D shadowbox / portal parallax cards
+   * for bottom `.flex-grid` sections.
+   *
+   * Depth stack:
+   *   - Back  : `.card-portal-bg` starts zoomed IN (1.18) and shrinks OUT (1.0)
+   *             while shifting opposite the tilt so the interior opens like a portal.
+   *   - Plane : Text stays inline with the card plane (tiny Z lift for crispness).
+   *   - Front : Logo / image floats forward (translateZ + matching XY parallax
+   *             + reactive drop shadow) to create a layered shadowbox feel.
    */
   function initTiltCards() {
     if (prefersReducedMotion) return;
+
+    var REST = {
+      rx: 0, ry: 0, cs: 1,
+      sx: 0, sy: 12, shadowA: 0.16,
+      bs: 1.18, bx: 0, by: 0,
+      lx: 0, ly: 0, lz: 0, ls: 1,
+      lshX: 0, lshY: 4, lshA: 0,
+      tx: 0, ty: 0, tz: 0,
+      gx: 50, gy: 50, glareO: 0, vigA: 0
+    };
+
+    var KEYS = Object.keys(REST);
+
     $('#work .flex-grid a').each(function () {
       var $card = $(this);
       if ($card.is('[disabled]')) return;
       var $fig = $card.find('figure');
       if (!$fig.length) return;
+      var figEl = $fig[0];
 
       $card.addClass('is-tilt-card');
 
-      $card.on('mousemove', function (e) {
-        var rect = $fig[0].getBoundingClientRect();
-        var x = (e.clientX - rect.left) / rect.width;
-        var y = (e.clientY - rect.top) / rect.height;
-        var rx = (0.5 - y) * 11;
-        var ry = (x - 0.5) * 13;
-        var sx = (0.5 - x) * 20;
-        var sy = 14 + (0.5 - y) * 16;
+      // Inject clipped portal background layer once
+      if (!$fig.children('.card-portal').length) {
+        $fig.prepend(
+          '<div class="card-portal" aria-hidden="true">' +
+            '<div class="card-portal-bg"></div>' +
+            '<div class="card-portal-glare"></div>' +
+            '<div class="card-portal-vignette"></div>' +
+          '</div>'
+        );
+      }
 
-        $card.addClass('is-tilting');
-        $fig.css({
-          '--rx': rx.toFixed(2) + 'deg',
-          '--ry': ry.toFixed(2) + 'deg',
-          '--gx': (x * 100).toFixed(1) + '%',
-          '--gy': (y * 100).toFixed(1) + '%',
-          '--sx': sx.toFixed(1) + 'px',
-          '--sy': sy.toFixed(1) + 'px'
-        });
+      var cur = $.extend({}, REST);
+      var tgt = $.extend({}, REST);
+      var rafId = null;
+      var isHovering = false;
+      var lastTs = 0;
+
+      function applyVars() {
+        var s = figEl.style;
+        s.setProperty('--rx', cur.rx.toFixed(2) + 'deg');
+        s.setProperty('--ry', cur.ry.toFixed(2) + 'deg');
+        s.setProperty('--cs', cur.cs.toFixed(4));
+        s.setProperty('--sx', cur.sx.toFixed(1) + 'px');
+        s.setProperty('--sy', cur.sy.toFixed(1) + 'px');
+        s.setProperty('--shadow-a', cur.shadowA.toFixed(3));
+        s.setProperty('--bs', cur.bs.toFixed(4));
+        s.setProperty('--bx', cur.bx.toFixed(2) + 'px');
+        s.setProperty('--by', cur.by.toFixed(2) + 'px');
+        s.setProperty('--lx', cur.lx.toFixed(2) + 'px');
+        s.setProperty('--ly', cur.ly.toFixed(2) + 'px');
+        s.setProperty('--lz', cur.lz.toFixed(2) + 'px');
+        s.setProperty('--ls', cur.ls.toFixed(4));
+        s.setProperty('--lsh-x', cur.lshX.toFixed(1) + 'px');
+        s.setProperty('--lsh-y', cur.lshY.toFixed(1) + 'px');
+        s.setProperty('--lsh-a', cur.lshA.toFixed(3));
+        s.setProperty('--tx', cur.tx.toFixed(2) + 'px');
+        s.setProperty('--ty', cur.ty.toFixed(2) + 'px');
+        s.setProperty('--tz', cur.tz.toFixed(2) + 'px');
+        s.setProperty('--gx', cur.gx.toFixed(1) + '%');
+        s.setProperty('--gy', cur.gy.toFixed(1) + '%');
+        s.setProperty('--glare-o', cur.glareO.toFixed(3));
+        s.setProperty('--vig-a', cur.vigA.toFixed(3));
+      }
+
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(48, ts - lastTs);
+        lastTs = ts;
+
+        // Exponential damping — responsive while hovering, soft settle on leave
+        var rate = isHovering ? 0.011 : 0.0065;
+        var alpha = 1 - Math.exp(-rate * dt);
+        var settled = true;
+
+        for (var i = 0; i < KEYS.length; i++) {
+          var k = KEYS[i];
+          var diff = tgt[k] - cur[k];
+          if (Math.abs(diff) > 0.001) {
+            cur[k] += diff * alpha;
+            settled = false;
+          } else {
+            cur[k] = tgt[k];
+          }
+        }
+
+        applyVars();
+
+        if (!settled) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+          lastTs = 0;
+          if (!isHovering) {
+            $card.removeClass('is-active-tilt');
+          }
+        }
+      }
+
+      function ensureLoop() {
+        if (rafId === null) {
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      function setTargetFromPoint(normX, normY) {
+        // normX, normY in [-0.5, 0.5]
+        var nx = Math.max(-0.5, Math.min(0.5, normX));
+        var ny = Math.max(-0.5, Math.min(0.5, normY));
+
+        tgt.rx = -ny * 17;           // subtle tilt X (-8.5deg .. +8.5deg)
+        tgt.ry = nx * 19;            // subtle tilt Y (-9.5deg .. +9.5deg)
+        tgt.cs = 1.035;              // gentle hover lift
+
+        // Outer shadow shifts opposite light source
+        tgt.sx = -nx * 24;
+        tgt.sy = 16 - ny * 16;
+        tgt.shadowA = 0.28;
+
+        // Background portal: shrinks (zooms out) & drifts opposite the tilt
+        tgt.bs = 1.0;
+        tgt.bx = -nx * 26;
+        tgt.by = -ny * 20;
+
+        // Front-most logo/image: floats forward & shifts with card rotation
+        tgt.lz = 26;
+        tgt.ls = 1.02;
+        tgt.lx = nx * 14;
+        tgt.ly = ny * 10;
+        tgt.lshX = -nx * 14;
+        tgt.lshY = 8 - ny * 10;
+        tgt.lshA = 0.26;
+
+        // Text layer: stays inline with the card plane (minimal micro-depth)
+        tgt.tz = 5;
+        tgt.tx = nx * 3;
+        tgt.ty = ny * 2;
+
+        // Glare & recessed portal vignette
+        tgt.gx = (nx + 0.5) * 100;
+        tgt.gy = (ny + 0.5) * 100;
+        tgt.glareO = 1;
+        tgt.vigA = 0.22;
+
+        ensureLoop();
+      }
+
+      function resetTarget() {
+        isHovering = false;
+        for (var i = 0; i < KEYS.length; i++) {
+          var k = KEYS[i];
+          tgt[k] = REST[k];
+        }
+        ensureLoop();
+      }
+
+      $card.on('mouseenter', function (e) {
+        isHovering = true;
+        $card.addClass('is-active-tilt');
+        var rect = figEl.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        setTargetFromPoint(nx, ny);
+      }).on('mousemove', function (e) {
+        isHovering = true;
+        var rect = figEl.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        setTargetFromPoint(nx, ny);
       }).on('mouseleave', function () {
-        $card.removeClass('is-tilting');
-        $fig.css({
-          '--rx': '0deg',
-          '--ry': '0deg',
-          '--sx': '0px',
-          '--sy': '14px'
-        });
+        resetTarget();
+      }).on('focusin', function () {
+        isHovering = true;
+        $card.addClass('is-active-tilt');
+        setTargetFromPoint(0, 0);
+      }).on('focusout', function () {
+        resetTarget();
       });
     });
   }

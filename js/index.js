@@ -43,7 +43,7 @@ $(document).ready(function() {
     }*/
 
     // will come back from the ajax call as TRUE if succeeded or FALSE if failed
-    getPage(targetPage, $(this).attr('title'), 1);
+    getPage(targetPage, $(this).attr('aria-label') || $(this).attr('title'), 1);
   });
 
   // load deep-link content

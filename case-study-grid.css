@@ -1,0 +1,564 @@
+/* ==========================================================================
+   Case Study Grid (.flex-grid) — 2-col Mobile / 3-col Desktop
+   3D Shadowbox & Portal Parallax Cards
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Grid Layout (2 columns on mobile, 3 columns on desktop)
+   -------------------------------------------------------------------------- */
+.flex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+@media screen and (min-width: 970px) {
+  .flex-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.flex-grid a {
+  display: block;
+  position: relative;
+  min-width: 0;
+  z-index: 1;
+}
+
+.flex-grid a.is-tilt-card {
+  perspective: 950px;
+}
+
+.flex-grid a.is-tilt-card.is-active-tilt {
+  z-index: 12;
+}
+
+/* --------------------------------------------------------------------------
+   Card Base Surface & Typography
+   -------------------------------------------------------------------------- */
+.flex-grid figure {
+  align-items: center;
+  background: no-repeat center;
+  background-size: 100% 100%;
+  border-radius: 8px;
+  box-shadow: 0 0 13px -9px var(--text-med);
+  display: flex;
+  flex-flow: column;
+  font-weight: 700;
+  gap: 2px;
+  justify-content: center;
+  margin: 0;
+  min-height: 150px;
+  padding: 14px 12px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media screen and (min-width: 670px) {
+  .flex-grid figure {
+    gap: 4px;
+    min-height: 165px;
+    padding: 16px;
+  }
+}
+
+.flex-grid figure h4 {
+  font-size: 0.92rem;
+  line-height: 1.25;
+  margin: 0;
+  position: relative;
+  z-index: 4;
+}
+
+@media screen and (min-width: 670px) {
+  .flex-grid figure h4 {
+    font-size: 1rem;
+  }
+}
+
+.flex-grid figure > div:not(.img-container):not(.card-portal) {
+  position: relative;
+  z-index: 4;
+}
+
+.flex-grid figure > img,
+.flex-grid figure > .img-container {
+  position: relative;
+  z-index: 3;
+}
+
+.flex-grid img {
+  max-height: 76px;
+  max-width: 80%;
+}
+
+@media screen and (min-width: 670px) {
+  .flex-grid img {
+    max-height: 94px;
+    max-width: 80%;
+  }
+}
+
+.flex-grid figure.data-intuition img {
+  max-height: 64px;
+  max-width: 72%;
+}
+
+@media screen and (min-width: 670px) {
+  .flex-grid figure.data-intuition img {
+    max-height: 78px;
+    max-width: 72%;
+  }
+}
+
+.flex-grid img[src=""] {
+  display: none;
+}
+
+/* Fallback hover when tilt JS isn't active / reduced motion */
+.flex-grid a:not(.is-tilt-card):hover figure {
+  box-shadow: 0 10px 30px -10px var(--text-med), 0 30px 40px -30px var(--text-med);
+  transform: scale(1.04);
+}
+
+/* Disabled cards */
+.flex-grid a[disabled] figure {
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  opacity: 0.8;
+}
+
+.flex-grid a[disabled]:hover figure {
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: scale(1);
+}
+
+.flex-grid a[disabled]:active figure * {
+  filter: blur(8px) contrast(0.7);
+  opacity: 0.5;
+  transition: none;
+}
+
+.flex-grid a[disabled]:active::after {
+  align-items: center;
+  background-color: var(--bg1);
+  border-radius: 8px;
+  content: '\f30d\Alocked';
+  cursor: not-allowed;
+  display: flex;
+  font-family: "Font Awesome 6 Pro", sans-serif;
+  font-size: 1.2em;
+  font-weight: 100;
+  inset: 0;
+  justify-content: center;
+  line-height: 2em;
+  opacity: 0.7;
+  padding-top: 15px;
+  position: absolute;
+  text-align: center;
+  white-space: pre-wrap;
+  z-index: 10;
+}
+
+/* Tag corner icons */
+.flex-grid figure[data-tags]::before {
+  font-family: "Font Awesome 6 Pro";
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 0.5;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 5;
+}
+
+.flex-grid figure[data-tags*="Presentation"]::before {
+  content: '\f685';
+}
+
+.flex-grid figure[data-tags*="Incomplete"]::before {
+  content: '\f85e';
+}
+
+.flex-grid figure[data-tags*="Disabled"]::before {
+  content: '\f30d';
+  font-weight: 900;
+  opacity: 0.15;
+}
+
+/* Two-image hover crossfade */
+.flex-grid figure.two-img .img-container {
+  position: relative;
+}
+
+.flex-grid figure.two-img img {
+  transition: opacity 280ms ease;
+}
+.flex-grid a.is-tilt-card figure.two-img .img-container {
+  transition: none;
+}
+
+.flex-grid figure.two-img img:last-child {
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  z-index: 1;
+}
+
+.flex-grid figure.two-img:hover img {
+  opacity: 0;
+}
+
+.flex-grid figure.two-img:hover img:last-child {
+  opacity: 1;
+}
+
+/* Dark mode base — keep opacity: 1 on .is-tilt-card figure so
+   opacity < 1 never flattens transform-style: preserve-3d during hover */
+@media (prefers-color-scheme: dark) {
+  .flex-grid figure {
+    box-shadow: none;
+    opacity: 0.88;
+  }
+  .flex-grid a:hover figure {
+    box-shadow: none;
+    opacity: 1;
+  }
+  .flex-grid a.is-tilt-card figure {
+    opacity: 1;
+  }
+  .flex-grid a.is-tilt-card .card-portal-bg {
+    opacity: 0.88;
+    transition: opacity 260ms ease;
+  }
+  .flex-grid a.is-tilt-card:hover .card-portal-bg {
+    opacity: 1;
+  }
+  .flex-grid a[disabled]:active figure * {
+    filter: blur(8px);
+  }
+  .flex-grid a[disabled]:active figure img {
+    filter: blur(8px) invert(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3D Shadowbox / Portal Parallax Layering (when JS enables .is-tilt-card)
+   -------------------------------------------------------------------------- */
+.flex-grid a.is-tilt-card figure {
+  --rx: 0deg;
+  --ry: 0deg;
+  --cs: 1;
+  --sx: 0px;
+  --sy: 12px;
+  --shadow-a: 0.16;
+  --bs: 1.18;
+  --bx: 0px;
+  --by: 0px;
+  --lx: 0px;
+  --ly: 0px;
+  --lz: 0px;
+  --ls: 1;
+  --lsh-x: 0px;
+  --lsh-y: 4px;
+  --lsh-a: 0;
+  --tx: 0px;
+  --ty: 0px;
+  --tz: 0px;
+  --gx: 50%;
+  --gy: 50%;
+  --glare-o: 0;
+  --vig-a: 0;
+
+  background: transparent;
+  overflow: visible;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--cs));
+  transform-style: preserve-3d;
+  box-shadow: var(--sx) var(--sy) 32px -12px rgba(18, 22, 33, var(--shadow-a)),
+              0 10px 24px -16px rgba(214, 74, 74, calc(var(--glare-o) * 0.28));
+  transition: opacity 260ms ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+
+.flex-grid a.is-tilt-card:hover figure {
+  box-shadow: var(--sx) var(--sy) 36px -10px rgba(18, 22, 33, var(--shadow-a)),
+              0 12px 26px -14px rgba(214, 74, 74, calc(var(--glare-o) * 0.3));
+}
+
+@media (prefers-color-scheme: dark) {
+  .flex-grid a.is-tilt-card figure {
+    box-shadow: var(--sx) var(--sy) 34px -12px rgba(0, 0, 0, calc(var(--shadow-a) * 2.2));
+  }
+  .flex-grid a.is-tilt-card:hover figure {
+    box-shadow: var(--sx) var(--sy) 40px -10px rgba(0, 0, 0, calc(var(--shadow-a) * 2.4));
+  }
+}
+
+/* Clipped portal window inside the card plane */
+.flex-grid a.is-tilt-card .card-portal {
+  border-radius: inherit;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  transform: translateZ(0);
+  z-index: 0;
+}
+
+/* Oversized background that zooms OUT (shrinks) & drifts in parallax */
+.flex-grid a.is-tilt-card .card-portal-bg {
+  background: no-repeat center;
+  background-size: 100% 100%;
+  inset: -16%;
+  position: absolute;
+  transform: translate3d(var(--bx), var(--by), 0) scale(var(--bs));
+  will-change: transform;
+}
+
+/* Cursor-reactive sheen inside the portal */
+.flex-grid a.is-tilt-card .card-portal-glare {
+  background: radial-gradient(
+    280px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.22),
+    transparent 62%
+  );
+  inset: 0;
+  opacity: var(--glare-o);
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Subtle recessed inner shadow to reinforce portal depth */
+.flex-grid a.is-tilt-card .card-portal-vignette {
+  border-radius: inherit;
+  box-shadow: inset 0 0 34px 4px rgba(0, 0, 0, var(--vig-a));
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.flex-grid a.is-tilt-card figure[data-tags]::before {
+  transform: translateZ(4px);
+}
+
+/* Text layer: sits above the image layer so it never gets overlapped on hover */
+.flex-grid a.is-tilt-card figure > h4,
+.flex-grid a.is-tilt-card figure > div:not(.img-container):not(.card-portal) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  position: relative;
+  transform: translate3d(var(--tx), var(--ty), var(--tz));
+  transform-style: preserve-3d;
+  transition: none;
+  will-change: transform;
+  z-index: 4;
+}
+
+/* Front-most logo / image layer: floats in 3D space with parallax shift.
+   Avoid will-change: filter and drop-shadow animations that cause WebKit/Safari
+   to re-rasterize and visibly "step" as the hover zoom finishes. */
+.flex-grid a.is-tilt-card figure > img,
+.flex-grid a.is-tilt-card figure > .img-container {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  position: relative;
+  transform: translate3d(var(--lx), var(--ly), var(--lz)) scale(var(--ls));
+  transition: none;
+  will-change: transform;
+  z-index: 3;
+}
+
+.flex-grid a.is-tilt-card figure > img.invert {
+  filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .flex-grid a.is-tilt-card figure > img.invert {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Active Card Themes (single source of truth for text color + background)
+   -------------------------------------------------------------------------- */
+
+/* Text colors */
+.flex-grid figure.sn,
+.flex-grid figure.amazon,
+.flex-grid figure.apple-m1,
+.flex-grid figure.loveEarwax,
+.flex-grid figure.dictionary {
+  color: #ffffff;
+}
+
+.flex-grid figure.sn.partner-finder {
+  color: #293e40;
+}
+
+.flex-grid figure.sux {
+  color: #3c5066;
+}
+
+.flex-grid figure.mentoring {
+  color: #2a2a2a;
+}
+
+/* ServiceNow */
+.flex-grid a:not(.is-tilt-card) figure.sn,
+.flex-grid a.is-tilt-card figure.sn .card-portal-bg {
+  background-color: #293e40;
+  background-image: url(images/servicenow/random-lines.svg);
+  background-size: 140%;
+}
+@media screen and (min-width: 670px) {
+  .flex-grid a:not(.is-tilt-card) figure.sn,
+  .flex-grid a.is-tilt-card figure.sn .card-portal-bg {
+    background-size: 118%;
+  }
+}
+.flex-grid a:not(.is-tilt-card) figure.sn.partner-finder,
+.flex-grid a.is-tilt-card figure.sn.partner-finder .card-portal-bg {
+  background-color: #81b5a1;
+  background-blend-mode: multiply;
+}
+
+/* Amazon */
+.flex-grid a:not(.is-tilt-card) figure.amazon,
+.flex-grid a.is-tilt-card figure.amazon .card-portal-bg {
+  background-color: #f29d39;
+  background-image: radial-gradient(ellipse, #f29d39 45%, #e87705);
+  background-size: 130% 130%;
+  background-position: 85% 90%;
+}
+
+/* ScheduleUX */
+.flex-grid a:not(.is-tilt-card) figure.sux,
+.flex-grid a.is-tilt-card figure.sux .card-portal-bg {
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #dbeee8 15%, transparent 16%, transparent 100%);
+  background-repeat: repeat;
+  background-size: 22px 22px;
+  transition: background-image 320ms ease;
+}
+.flex-grid a:not(.is-tilt-card) figure.sux:hover,
+.flex-grid a.is-tilt-card figure.sux:hover .card-portal-bg {
+  background-image: radial-gradient(circle, #b4e8c0 15%, transparent 16%, transparent 100%);
+}
+
+/* Mentorship — Engineering */
+.flex-grid a:not(.is-tilt-card) figure.mentoring,
+.flex-grid a.is-tilt-card figure.mentoring .card-portal-bg {
+  background-color: #fff5d2;
+  background-image: radial-gradient(circle at 50% 45%, #fff9e3 20%, #f7e6ad 100%);
+}
+
+/* Mentorship — PM Dictionary */
+.flex-grid a:not(.is-tilt-card) figure.dictionary,
+.flex-grid a.is-tilt-card figure.dictionary .card-portal-bg {
+  background-image: linear-gradient(12deg, #ab4d74, #e03c3e 85%);
+}
+
+/* Writing & Earwax: opaque-background thumbnails stay on a flat color-matched
+   surface with no spotlight, vignette, or image drop-shadow to avoid harsh seams */
+.flex-grid a:not(.is-tilt-card) figure.apple-m1,
+.flex-grid a.is-tilt-card figure.apple-m1 .card-portal-bg {
+  background-color: #000000;
+  background-image: none;
+}
+
+.flex-grid a:not(.is-tilt-card) figure.iphone-ipad,
+.flex-grid a:not(.is-tilt-card) figure.data-intuition,
+.flex-grid a.is-tilt-card figure.iphone-ipad .card-portal-bg,
+.flex-grid a.is-tilt-card figure.data-intuition .card-portal-bg {
+  background-color: var(--bg2);
+  background-image: none;
+}
+
+.flex-grid a:not(.is-tilt-card) figure.loveEarwax,
+.flex-grid a.is-tilt-card figure.loveEarwax .card-portal-bg {
+  background-color: #1b1b1b;
+  background-image: none;
+}
+
+.flex-grid a.is-tilt-card figure.apple-m1 .card-portal-glare,
+.flex-grid a.is-tilt-card figure.apple-m1 .card-portal-vignette,
+.flex-grid a.is-tilt-card figure.iphone-ipad .card-portal-glare,
+.flex-grid a.is-tilt-card figure.iphone-ipad .card-portal-vignette,
+.flex-grid a.is-tilt-card figure.data-intuition .card-portal-glare,
+.flex-grid a.is-tilt-card figure.data-intuition .card-portal-vignette,
+.flex-grid a.is-tilt-card figure.loveEarwax .card-portal-glare,
+.flex-grid a.is-tilt-card figure.loveEarwax .card-portal-vignette {
+  display: none;
+}
+
+.flex-grid a.is-tilt-card figure.apple-m1 > .img-container,
+.flex-grid a.is-tilt-card figure.iphone-ipad > .img-container,
+.flex-grid a.is-tilt-card figure.loveEarwax > .img-container,
+.flex-grid a.is-tilt-card figure.data-intuition > img,
+.flex-grid a.is-tilt-card figure.data-intuition > img.invert {
+  filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .flex-grid a.is-tilt-card figure.data-intuition > img.invert {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+/* UX Cruft (iPhone apps on iPad): keep base image visible on the text plane,
+   fade in overlay image in front and float it as the 3D "logo" layer on hover */
+.flex-grid a.is-tilt-card figure.iphone-ipad > .img-container {
+  transform: none;
+  transform-style: preserve-3d;
+  will-change: auto;
+}
+
+.flex-grid a.is-tilt-card figure.iphone-ipad > .img-container img:first-child {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 1;
+  position: relative;
+  transform: translate3d(var(--tx), var(--ty), var(--tz));
+  transition: none;
+  will-change: transform;
+  z-index: 2;
+}
+
+.flex-grid a.is-tilt-card figure.iphone-ipad:hover > .img-container img:first-child {
+  opacity: 1;
+}
+
+.flex-grid a.is-tilt-card figure.iphone-ipad > .img-container img:last-child {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  transform: translate3d(var(--lx), var(--ly), var(--lz)) scale(var(--ls));
+  transition: opacity 280ms ease;
+  will-change: transform, opacity;
+  z-index: 4;
+}
+
+.flex-grid a.is-tilt-card figure.iphone-ipad:hover > .img-container img:last-child {
+  opacity: 1;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .flex-grid a.is-tilt-card figure,
+  .flex-grid a.is-tilt-card .card-portal-bg,
+  .flex-grid a.is-tilt-card figure > img,
+  .flex-grid a.is-tilt-card figure > .img-container,
+  .flex-grid a.is-tilt-card figure > h4 {
+    transition: none !important;
+    transform: none !important;
+  }
+}

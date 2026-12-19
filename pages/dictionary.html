@@ -1,51 +1,60 @@
 <html>
 <head>
-<title>B Donahue ("Leo") - Product Management Dictionary</title>
-<meta property='og:image' content='/images/dictionary/preview.png'/>
-<link rel="stylesheet" type="text/css" href="../case-study-page.css">
-<script class="case-study-page" type="text/javascript">
-	<!--
-	// This code will add a new <script> element just after the current one
-	// It is important to wrap this code in an HTML comment tag to avoid the closing script tag in the lines below to be parsed by the browser
-	if (typeof jQuery == 'undefined')
-		document.write('<script type="text/javascript" src="../js/jquery.min.js"></script>');
-	-->
-</script>
-<script class="case-study-page" type="text/javascript" src="../js/case-study-page.js"></script>
-<script type="text/javascript" src="../js/case-study.js"></script>
-<style>
-:root {
-	--brand:#e03c3e;
-	--brand-dark:#ac4c73;
-}
-.case-study header {background:radial-gradient(circle,#77777744 4%,#9f9f9f00 5%,#9f9f9f00 100%);background-color:var(--header-bg);background-repeat:repeat;background-size:28px 28px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-.case-study header img {max-width:140px;}
-.case-study header h1 {color:var(--text);margin-top:3rem;}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="description" content="Product Management Dictionary &mdash; a community-sourced macOS Dictionary reference for software terms.">
+<meta name="keywords" content="Product Management Dictionary,macOS Dictionary,mentorship,product design,UX,B Donahue">
+<meta name="author" content="B Donahue">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:image" content="/images/dictionary/preview.png"/>
 
-.case-study .btn {background-color:var(--text);color:var(--bg1);}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<base href="../">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DL67DCGTZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DL67DCGTZ7');
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+<link rel="stylesheet" href="fontawesome/css/all.css" media="all">
+<link rel="stylesheet" type="text/css" href="blog.css">
+<script type="text/javascript" src="js/jquery.min.js"></script>
+<script type="text/javascript" src="js/toggle.js"></script>
+<title>B Donahue ("Leo") - Product Management Dictionary</title>
 </head>
 <body>
-<article class="case-study">
-<header>
-	<img src="../images/dictionary/icon-dictionary.png" alt="MacOS Dictionary icon" />
+<article class="blog container-fluid"><div class="row"><div class="col-12">
+	<nav class="mb-5"><a href="index.html"><img src="favicon.ico" />Portfolio</a></nav>
+	<header class="card-hero dictionary">
+		<img src="images/dictionary/pm-dictionary-white.svg" alt="Product Management Reference Dictionary" />
+	</header>
 	<h1>Product Management Dictionary</h1>
-	<p>A community-sourced reference for software terms</p>
-	<time datetime="2020-01-23">January 23, 2020</time>
-</header>
-<section class="overview">
+	<h2>A community-sourced reference for software terms</h2>
+	<p><time datetime="2020-01-23">January 23, 2020</time> &bull; Mentorship &amp; Curriculum</p>
+
+	<hr>
+
 	<h2>Overview</h2>
-	<p>The Product Management Dictionary is a <a href="x-dictionary:r:">MacOS Dictionary</a> extension I built with one of the people I mentor in product-design.</p>
+	<p><span class="dropcap">T</span>he Product Management Dictionary is a <a href="x-dictionary:r:">MacOS Dictionary</a> extension I built with one of the people I mentor in product-design.</p>
 	<p>The goals of this project were to teach my mentee about the iterative design process; to help her learn see how &#8220;solutions can always be improved&#8221;; and to practice discussing requirements, enhancements, pain-points, and problem statements.</p>
-	<a href="https://pmdictionary.github.io/" class="btn" target="_blank">Visit the project page</a>
-</section>
-<section>
+
+	<div class="blog-cta">
+		<a href="https://pmdictionary.github.io/" class="btn" target="_blank">Visit the project page</a>
+	</div>
+
+	<hr>
+
 	<h2>Project Origin</h2>
 	<p>As part of her independent studying and research efforts, my mentee found a <a href="https://docs.google.com/spreadsheets/d/1O4N2pu6Mu-UBhUR3pdbv6dcjNecu7oMdIX1jZkBSUxE/edit#gid=0" target="_blank">spreadsheet of &#8216;product management&#8217; terms</a>.</p>
 	<p>I love the idea of having a quick resource to check unfamiliar (and esoteric) terminology, and when my mentee showed me the spreadsheet, I was instantly reminded of the &#8220;jargon and acronyms&#8221; dictionary that we had back in 2016 when I worked for Amazon.</p>
 	<p>To practice discussing pain-points, my mentee and I reviewed her process of discovering and looking up terms and looked for opportunities for improvement.</p>
-</section>
-<section>
+
+	<hr>
+
 	<h2>Defining the Problem</h2>
 	<p>&#8220;Welcome to the world of software (there&#8217;s a lot to learn).&#8221;</p>
 	<p>To scope the problem we wanted to solve, my mentee and I built a list of pain-points:</p>
@@ -72,33 +81,58 @@
 		<li>It&#8217;s unclear how to request revisions (or whether updates will be made)</li>
 		<li>Using the included resource-links is cumbersome (links require many clicks to open)</li>
 	</ul>
-</section>
-<section>
+
+	<hr>
+
 	<h2>Problem Statement</h2>
 	<p>&#8220;Learning about software and the design-development process generally requires a foundational knowledge of the disciplines to understand the information in context. While information is plentiful on the internet, searching for explanations of unfamiliar terms is time-consuming, unreliable, and often distracting.&#8221;</p>
-</section>
-<section>
+
+	<hr>
+
 	<h2>Goal</h2>
 	<p>&#8220;We intend to address the challenges of prerequisite knowledge and cumbersome, protracted searches for reliable definitions by providing a simple solution to efficiently find the domain-specific definitions of unfamiliar terms explained in plain English.&#8221;</p>
-</section>
-<section>
+
+	<hr>
+
 	<h2>Research</h2>
 	<p>There are relatively few resources for learning about software that are both free and reliable. The simplest solutions like online-spreadsheets are easy to share, but difficult to use. The alternatives tend to be pay-walled websites that might have more reliable information, but at a cost of money and accessibility.</p>
-	<!-- NEEDS MORE -->
-</section>
-<section>
-	<h2>UI
-		<div class="image-alert">Click any image to zoom</div>
-	</h2>
-	<div class="gallery"><img src="../images/dictionary/dictionary-original.png" alt="Dictionary UI Original" /><img src="../images/dictionary/dictionary-improved.png" alt="Dictionary UI Improved" /><span>(click to expand)</span><span class="collapse"><i class="fa fa-times"></i> collapse</span></div>
+
+	<hr>
+
+	<h2>UI</h2>
+	<figure class="two-img row">
+		<div class="col-12 col-md-6">
+			<a href="images/dictionary/dictionary-original.png" target="_blank">
+				<img src="images/dictionary/dictionary-original.png" alt="Dictionary UI Original" />
+			</a>
+			<figcaption><p>Original entry styling</p></figcaption>
+		</div>
+		<div class="col-12 col-md-6">
+			<a href="images/dictionary/dictionary-improved.png" target="_blank">
+				<img src="images/dictionary/dictionary-improved.png" alt="Dictionary UI Improved" />
+			</a>
+			<figcaption><p>Improved typography &amp; linked terms</p></figcaption>
+		</div>
+	</figure>
 	<p>Dictionary entries have no default styling. The goal was to create entries that look good but aren&#8217;t distracting.</p>
 	<p>One benefit of cleaning up the typography was that we realized that there was an opportunity to add linked terms to reduce redundancy and improve the &#8220;quality of life&#8221; for users.</p>
-</section>
-<section>
+
+	<hr>
+
 	<h2>Future Development</h2>
 	<p>We hope to bring the dictionary to more devices -- targeting iOS is our next goal. (<a href="https://developer.apple.com/forums/thread/132600" target="_blank">Hopefully we&#8217;ll get an answer soon</a>)</p>
 	<p>The dictionary will be even more useful if it can download new terms and periodically check for updates like the built-in dictionaries can. We hope to either support retrieving definitions from an online source or build-in automatic update-tracking in a future enhancement.</p>
-</section>
+
+	<footer class="mt-5">
+		<p>Made by B Donahue</p>
+		<p class="icons">
+			<a class="icon" href="https://linkedin.com/in/donahuebrian" target="_blank"><i class="fab fa-linkedin fa-2x" aria-label="linkedin"></i></a>
+			<span>&bullet;</span>
+			<a class="icon" href="mailto:hello@brownjuice.co"><i class="fad fa-mailbox fa-2x" aria-label="email"></i></a>
+		</p>
+		<p><a href="index.html">Portfolio</a></p>
+	</footer>
+</div></div>
 </article>
 </body>
 </html>

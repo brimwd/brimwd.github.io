@@ -1,45 +1,65 @@
 <html>
 <head>
-<title>B Donahue ("Leo") - Teaching Web Foundations</title>
-<meta property='og:image' content='/images/web-foundations.png'/>
-<link rel="stylesheet" type="text/css" href="../case-study-page.css">
-<script class="case-study-page" type="text/javascript">
-	<!--
-	// This code will add a new <script> element just after the current one
-	// It is important to wrap this code in an HTML comment tag to avoid the closing script tag in the lines below to be parsed by the browser
-	if (typeof jQuery == 'undefined')
-		document.write('<script type="text/javascript" src="../js/jquery.min.js"></script>');
-	-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="description" content="Presentation: Web Foundations &mdash; a crash course in Systems-Design covering HTML, CSS, and JavaScript.">
+<meta name="keywords" content="Web Foundations,HTML,CSS,JavaScript,mentorship,teaching,systems design,B Donahue">
+<meta name="author" content="B Donahue">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:image" content="/images/web-foundations.png"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<base href="../">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DL67DCGTZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DL67DCGTZ7');
 </script>
-<script class="case-study-page" type="text/javascript" src="../js/case-study-page.js"></script>
-<script type="text/javascript" src="../js/case-study.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+<link rel="stylesheet" href="fontawesome/css/all.css" media="all">
+<link rel="stylesheet" type="text/css" href="blog.css">
+<script type="text/javascript" src="js/jquery.min.js"></script>
+<script type="text/javascript" src="js/toggle.js"></script>
+<title>B Donahue ("Leo") - Teaching Web Foundations</title>
 <style>
-:root {--puke:#fff5d2;}
-@media (prefers-color-scheme:dark) {:root {--puke:#6f6f6b;}}
-.presentation header {background-color:var(--puke);}
-.presentation header img {max-width:320px;}
-.presentation header h1 {margin-top:1rem;}
-.presentation h2 {color:#F95959;}
-.presentation strike {display:inline-block;text-decoration:unset;position:relative;}
-.presentation strike::before {content:'';border:1px solid #F95959;display:inline-block;transform:rotate(-18deg);position:absolute;top:50%;right:-3px;left:-3px;}
-.presentation strong {font-family:monospace;}
-.presentation .btn {background-color:#F95959;color:white;}
+.wf-highlights strong {font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;}
 </style>
 </head>
 <body>
-<article class="case-study presentation">
-<header>
-	<img src="../images/web-foundations.png" alt="Web Foundations icon" />
-	<h1>"Web Foundations"</h1>
-	<p>A crash course in Systems-Design</p>
-	<time datetime="2019-12-26">December 26, 2019</time>
-</header>
-<section class="overview">
+<article class="blog container-fluid"><div class="row"><div class="col-12">
+	<nav class="mb-5"><a href="index.html"><img src="favicon.ico" />Portfolio</a></nav>
+	<header class="card-hero mentoring">
+		<img src="images/web-foundations.png" alt="Web Foundations icon" />
+	</header>
+	<h1>&#8220;Web Foundations&#8221;</h1>
+	<h2>A crash course in Systems-Design</h2>
+	<p><time datetime="2019-12-26">December 26, 2019</time> &bull; Teaching &amp; Presentation &bull; 23 slides</p>
+
+	<hr>
+
 	<h2>Presentation Overview</h2>
-	<p>I created this presentation to facilitate teaching the fundamentals of HTML, CSS, & JavaScript.</p>
-	<p>Highlights include <strong>content</strong> <strong>'nesting'</strong>, understanding <strong>overflow</strong>, <strong>bulletproof</strong> <strong>design</strong>, and the<strong> <strike>box</strike> Walrus</strong> <strong>model</strong>.</p>
-	<a href="https://docs.google.com/presentation/d/e/2PACX-1vQOQC6USfft_FFrzX4sMOeSO0Hdpj2XYs1PXYsCEsI3xLxl_LaPJ0IwGqxXjerWAmyvaeG-mMH-Qw3Q/pub?start=false&loop=false&delayms=5000" class="btn" target="_blank">Launch Presentation</a><slideCount>23</slideCount>
-</section>
+	<p><span class="dropcap">I</span> created this presentation to facilitate teaching the fundamentals of HTML, CSS, &amp; JavaScript.</p>
+	<p class="wf-highlights">Highlights include <strong>content</strong> <strong>&#8216;nesting&#8217;</strong>, understanding <strong>overflow</strong>, <strong>bulletproof</strong> <strong>design</strong>, and the <strong><strike class="strike-angled">box</strike> Walrus</strong> <strong>model</strong>.</p>
+
+	<div class="blog-cta">
+		<a href="https://docs.google.com/presentation/d/e/2PACX-1vQOQC6USfft_FFrzX4sMOeSO0Hdpj2XYs1PXYsCEsI3xLxl_LaPJ0IwGqxXjerWAmyvaeG-mMH-Qw3Q/pub?start=false&loop=false&delayms=5000" class="btn" target="_blank">Launch Presentation</a>
+		<span class="slide-count">23 slides</span>
+	</div>
+
+	<footer class="mt-5">
+		<p>Made by B Donahue</p>
+		<p class="icons">
+			<a class="icon" href="https://linkedin.com/in/donahuebrian" target="_blank"><i class="fab fa-linkedin fa-2x" aria-label="linkedin"></i></a>
+			<span>&bullet;</span>
+			<a class="icon" href="mailto:hello@brownjuice.co"><i class="fad fa-mailbox fa-2x" aria-label="email"></i></a>
+		</p>
+		<p><a href="index.html">Portfolio</a></p>
+	</footer>
+</div></div>
 </article>
 </body>
 </html>

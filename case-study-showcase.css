@@ -40,12 +40,12 @@
   margin: 52px 0 76px;
   position: relative;
 }
-.work-showcase:nth-of-type(even)::after {
+.work-showcase:nth-of-type(even)::before {
   content:'';
   position:absolute;
-  z-index: -1;
+  z-index: 0;
   inset:-32px -50vw -40px;
-  background-color:var(--bg2);
+  background-color:oklch(from var(--bg2) l c h / 0.15);
 }
 
 @media screen and (min-width: 900px) {
@@ -56,6 +56,9 @@
   }
   .work-showcase:nth-of-type(even)::after {
     inset:-64px -50vw -54px;
+  }
+  .work-showcase:last-child {
+    margin-bottom:0;
   }
 }
 
@@ -312,8 +315,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 16px 15px;
-  border-radius: 12px;
+  padding: 13px;
+  border-radius: 21px;
   background: var(--showcase-surface);
   border: 1px solid var(--showcase-border);
   overflow: hidden;
@@ -381,7 +384,7 @@
 
 .showcase-link-arrow {
   font-size: 0.85rem;
-  color: var(--highlight);
+  color: var(--text);
   opacity: 0.25;
   transform: translateX(-4px);
   transition: opacity 240ms ease, transform 240ms ease;
@@ -423,7 +426,7 @@
 .showcase-link:hover .showcase-link-arrow,
 .showcase-link:focus-visible .showcase-link-arrow {
   opacity: 1;
-  transform: translateX(0);
+  color: var(--highlight);
 }
 
 .more-work-heading {
@@ -561,78 +564,4 @@
 
 .work-showcase.is-paused-global .showcase-play-pause .icon-pause {
   display: none;
-}
-
-
-/* --------------------------------------------------------------------------
-   Bottom .flex-grid: Mouse-Position-Responsive 3D Perspective & Shadow
-   -------------------------------------------------------------------------- */
-.flex-grid a.is-tilt-card {
-  perspective: 900px;
-}
-
-.flex-grid a.is-tilt-card figure {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 50%;
-  --gy: 50%;
-  --sx: 0px;
-  --sy: 14px;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
-  transform-style: preserve-3d;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 220ms ease;
-  will-change: transform;
-}
-
-.flex-grid a.is-tilt-card.is-tilting figure {
-  transition: transform 70ms linear, box-shadow 100ms linear;
-}
-
-.flex-grid a.is-tilt-card:hover figure {
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04) translateZ(10px);
-  box-shadow: var(--sx) var(--sy) 36px -10px var(--tilt-shadow-color),
-              0 12px 24px -14px rgba(214, 74, 74, 0.25);
-}
-
-.flex-grid a.is-tilt-card figure::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    260px circle at var(--gx) var(--gy),
-    rgba(255, 255, 255, 0.22),
-    transparent 62%
-  );
-  opacity: 0;
-  transition: opacity 220ms ease;
-  z-index: 4;
-}
-
-.flex-grid a.is-tilt-card.apple figure::after {
-  background: url(images/apple-logo-rainbow.svg) center center no-repeat;
-  background-size: contain;
-  inset: auto 0 auto 0;
-  top: 65px;
-  opacity: 0;
-  z-index: 0;
-}
-
-.flex-grid a.is-tilt-card:not(.apple):hover figure::after {
-  opacity: 1;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .stack-card,
-  .showcase-link,
-  .flex-grid a.is-tilt-card figure {
-    transition: none !important;
-  }
-  .showcase-pill.is-active .showcase-pill-fill {
-    animation: none !important;
-  }
 }
