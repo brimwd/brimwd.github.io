@@ -382,7 +382,7 @@
   z-index: 2;
   background: var(--showcase-surface-active);
   border-color: var(--highlight);
-  transform: scale(1.1);
+  transform: scale(1.05);
   box-shadow: 0 12px 30px -16px rgba(214, 74, 74, 0.35),
               0 4px 12px -8px rgba(0, 0, 0, 0.14);
   outline: none;
