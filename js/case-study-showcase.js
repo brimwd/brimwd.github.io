@@ -933,7 +933,7 @@
 
     var KEYS = Object.keys(REST);
 
-    $('#work .flex-grid a').each(function () {
+    $('#overflow .flex-grid a').each(function () {
       var $card = $(this);
       if ($card.is('[disabled]')) return;
       var $fig = $card.find('figure');
