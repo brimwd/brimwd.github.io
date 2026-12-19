@@ -229,8 +229,10 @@ h1.my-name {font-size:1.6em;font-weight:100;}
 }
 
 #footer h5 {font-size:1.35em;}
-#footer a {border-bottom:1px dotted transparent;cursor:pointer;margin-right:20px;transition:all 140ms;}
-#footer a:hover {border-bottom:1px dotted var(--highlight);}
+#footer span {margin-right:8px;}
+#footer a {border-bottom:1px dotted transparent;cursor:pointer;margin-right:12px;transition:all 140ms;}
+#footer a:hover { color:var(--highlight); }
+#footer a[href^="htt"]:hover { border-bottom:1px dotted var(--highlight); color:var(--text); }
 
 /* COPY TOAST */
 #copy-email {
