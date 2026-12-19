@@ -189,3 +189,116 @@ footer a, footer a i {cursor:pointer;}
 .toggle a:first-child {border-radius:7px 0 0 7px;}
 .toggle a:last-child {border:none;border-radius:0 7px 7px 0;}
 .toggle a.active, .toggle a.active:hover {background-color:var(--gold)!important;color:#000!important;}
+
+/* CARD HERO (cross-document view transition target) */
+.card-hero {
+  align-items:center;
+  background:no-repeat center;
+  background-size:100% 100%;
+  border-radius:16px;
+  box-shadow:0 12px 32px -18px rgba(0, 0, 0, 0.28);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:16px;
+  margin:0 0 28px;
+  min-height:220px;
+  overflow:hidden;
+  padding:44px 28px;
+  position:relative;
+  text-align:center;
+  view-transition-name:card-expand;
+}
+.card-hero .card-hero-icon {
+  font-size:3rem;
+  line-height:1;
+  opacity:0.95;
+}
+.card-hero img {
+  display:block;
+  margin:0 auto;
+  max-height:76px;
+  max-width:70%;
+  position:relative;
+  z-index:1;
+}
+.card-hero h1 {
+  color:inherit;
+  font-size:clamp(1.85rem, 4.2vw, 3rem);
+  font-weight:400;
+  line-height:1.15;
+  margin:0;
+  position:relative;
+  z-index:1;
+}
+@media (min-width:820px) {
+  .card-hero {
+    min-height:260px;
+    padding:56px 40px;
+  }
+  .card-hero h1 {
+    font-size:clamp(2.2rem, 3.6vw, 3.15rem);
+    margin:0;
+  }
+}
+
+/* CARD HERO THEMES (mirroring homepage cards) */
+.card-hero.design-externship {background-color:#18202c;background-image:radial-gradient(circle at 85% 20%, rgba(245, 207, 71, 0.28), transparent 58%);color:#fff;}
+.card-hero.design-externship.app {background-color:#10233f;background-image:radial-gradient(circle at 82% 22%, rgba(78, 163, 255, 0.36), transparent 58%);}
+.card-hero.design-externship.games {background-color:#262112;background-image:radial-gradient(circle at 80% 25%, rgba(245, 207, 71, 0.4), transparent 58%);}
+
+.card-hero.woven {background-color:#152224;background-image:radial-gradient(circle at 82% 20%, rgba(79, 179, 169, 0.32), transparent 58%);color:#fff;}
+.card-hero.woven.portal {background-color:#132329;background-image:radial-gradient(circle at 82% 20%, rgba(74, 169, 194, 0.34), transparent 58%);}
+.card-hero.woven.systems {background-color:#16202e;background-image:radial-gradient(circle at 80% 22%, rgba(99, 155, 224, 0.34), transparent 58%);}
+.card-hero.woven.infosec {background-color:#171c2b;background-image:radial-gradient(circle at 80% 22%, rgba(114, 137, 218, 0.34), transparent 58%);}
+
+.card-hero.sn {background-color:#293e40;background-image:url(images/servicenow/random-lines.svg);background-size:cover;color:#fff;}
+.card-hero.sn.partner-finder {background-color:#81b5a1;background-blend-mode:multiply;color:#293e40;}
+
+.card-hero.apple {background-color:#fafafc;background-image:radial-gradient(ellipse, #fafafc 50%, #efeff4);background-size:170% 160%;background-position:90% 100%;color:#111;}
+.card-hero.apple::after {content:'';background:url(images/apple-logo-rainbow.svg) center center no-repeat;background-size:contain;display:block;filter:blur(26px);opacity:0.35;position:absolute;inset:24px 0 auto;height:120px;z-index:0;}
+.card-hero.apple img {max-height:68px;}
+
+.card-hero.bluetooth {background:url(images/bluetooth/chevrons-blue-transp.png) repeat center;background-color:#40a0fc;background-size:120px 120px;color:#fff;}
+.card-hero.pnsn {background-color:#1f2d3a;background-image:radial-gradient(circle at 80% 25%, rgba(235, 130, 52, 0.36), transparent 58%);color:#fff;}
+.card-hero.amazon {background-color:#f29d39;background-image:radial-gradient(ellipse, #f29d39 50%, #f58109);background-size:140% 130%;background-position:90% 100%;color:#fff;}
+.card-hero.sux {background:repeat center #fff;background-image:radial-gradient(circle, #ecf5f2ff 14%, #ffffff00 15%, #ffffff00 100%);background-size:24px 24px;color:#3C5066;}
+
+.card-hero.apple-m1 {background-color:#000;color:#fff;}
+.card-hero.apple-m1 img {max-height:110px;}
+.card-hero.iphone-ipad {background-color:var(--bg1);color:var(--text);}
+.card-hero.iphone-ipad img {max-height:104px;}
+.card-hero.data-intuition {background-color:var(--bg1);color:var(--text);}
+.card-hero.data-intuition img {max-height:110px;}
+
+@media (prefers-color-scheme:dark) {
+  .card-hero.apple {background-color:#000;background-image:radial-gradient(ellipse, #000 50%, #121222);color:#fff;}
+  .card-hero.apple img {filter:invert(1);}
+  .card-hero.apple::after {opacity:0.6;}
+  .card-hero.iphone-ipad,
+  .card-hero.data-intuition {background-color:#000;color:#fff;}
+}
+
+/* VIEW TRANSITIONS (expand target) */
+@view-transition {
+  navigation:auto;
+}
+::view-transition-group(card-expand) {
+  animation-duration:0.42s;
+  animation-timing-function:cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(card-expand),
+::view-transition-new(card-expand) {
+  height:100%;
+  object-fit:cover;
+  border-radius:16px;
+  overflow:clip;
+}
+@media (prefers-reduced-motion:reduce) {
+  @view-transition {
+    navigation:none;
+  }
+  .card-hero {
+    view-transition-name:none;
+  }
+}

@@ -1,229 +1,155 @@
 <html>
 <head>
-<title>B Donahue ("Leo") - Bluetooth UX Style Guide</title>
-<meta property='og:image' content='/images/bluetooth/bluetooth-preview.png'/>
-<link rel="stylesheet" type="text/css" href="../case-study-page.css">
-<style type="text/css">
-/* BLUETOOTH CASE STUDY */
-:root{
-	--brand:#0082FC;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="description" content="Case study on creating, validating, and refining Bluetooth's Design System and UI Component Library.">
+<meta name="keywords" content="creative director,UX manager,design systems,component library,Bluetooth,front-end architecture,governance,usability testing">
+<meta name="author" content="B Donahue">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:image" content="/images/bluetooth/bluetooth-preview.png"/>
 
-	--designers:#9ce8ff;
-	--bootstrap:#ff8484;
-	--other:#a973ff;
-}
-.case-study header {background-color:#40a0fc;background-image:url("../images/bluetooth/chevrons-blue-transp.png");background-size:78px 78px;color:white;}
-.case-study h2 {color:var(--brand);}
-.case-study a[href]:not(.btn) {border-bottom-color:#333;color:#333;}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<base href="../">
 
-.case-study .play.btn {background-color:var(--brand);color:white;margin-right:10px;}
-.case-study .btn {background-color:var(--text-ultra-faint);margin-top:0;}
-
-#roles {padding-left:1em;}
-@media (max-width:429px) {
-	#roles {padding-left:0;}
-	#roles li::before {content:'';margin-right:5px;width:10px;height:10px;border:1px solid grey;display:inline-block;border-radius:10px;}
-	#roles .bootstrap::before {background-color:var(--bootstrap);}
-	#roles .other::before {background-color:var(--other);}
-	#roles .designers::before {background-color:var(--designers);}
-}
-/* BLUETOOTH VENN DIAGARAM */
-#design-dev-chart {display:none;}
-@media (min-width:430px) {
-	#bluetooth #roles {list-style-type:decimal;}
-	#design-dev-chart {display:block;position:relative;text-align:center;white-space:nowrap;}
-	#design-dev-chart a {width:240px;padding-top:100px;height:140px;vertical-align:top;display:inline-block;border-radius:300px;text-align:left;position:relative;}
-	#design-dev-chart a.focus {font-weight:bold;}
-	#design-dev-chart * {cursor:pointer;}
-	#design-dev-chart u {display:block;text-decoration:none;}
-	#design-dev-chart i {display:none;position:absolute;right:0;bottom:0;z-index:8;}
-	#design-dev-chart i:hover {text-decoration:underline;}
-	#design-dev-chart a.focus ~ i {display:inline-block;}
-
-	#design-dev-chart #bootstrap {background-color:rgba(255,220,240,.6);margin-right:280px;padding-left:30px;width:210px;z-index:5;border:1px solid grey;margin-top:-1px;}
-	#design-dev-chart #bootstrap:hover, #design-dev-chart #bootstrap:focus, #design-dev-chart #bootstrap.focus {background-color:#ffdcf0;border-color:red;}
-
-	#design-dev-chart #other {margin-left:-400px;background-color:transparent;overflow:hidden;padding:0;width:120px;height:240px;z-index:8;}
-	#design-dev-chart #other span {padding:100px 0 90px 40px;display:block;border-radius:300px;}
-	#design-dev-chart #other div {position:absolute;position:absolute;top:0;right:0;bottom:0;width:240px;border-radius:300px;overflow:hidden;}
-	#design-dev-chart #other div::after {content:'';position:absolute;top:0;right:-120px;bottom:0;width:240px;border-radius:300px;background-color:#eee0fd;z-index:-1}
-	#design-dev-chart #other:hover div::after, #design-dev-chart #other:focus div::after, #design-dev-chart #other.focus div::after {background-color:#dfbcf5;}
-
-	#design-dev-chart #designers {padding-top:110px;height:130px;padding-right:25px;width:95px;text-align:right;z-index:1;}
-	#design-dev-chart #designers::after {content:'';position:absolute;top:-1px;right:0;bottom:-1px;left:-120px;background-color:rgba(220,240,255,.6);border-radius:300px;z-index:-1;border:1px solid grey;}
-	#design-dev-chart #designers:hover::after, #design-dev-chart #designers:focus::after, #design-dev-chart #designers.focus::after {background-color:#dcf0ff;border-color:blue;}
-}
-
-@media (prefers-color-scheme:dark){
-	.case-study header {background-color:#134b82;}
-	.case-study a[href]:not(.btn) {color:#3fabff;border-bottom-color:#3fabff;}
-	#design-dev-chart #bootstrap {background-color:rgba(255,220,240,.2);}
-	#design-dev-chart #bootstrap:hover, #design-dev-chart #bootstrap:focus, #design-dev-chart #bootstrap.focus {background-color:rgba(255,220,240,.45);}
-	#design-dev-chart #other div::after {background-color:rgba(238, 224, 253,.2);}
-	#design-dev-chart #other:hover div::after, #design-dev-chart #other:focus div::after, #design-dev-chart #other.focus div::after {background-color:rgba(223, 188, 245,.45);}
-	#design-dev-chart #designers::after {background-color:rgba(220,240,255,.2);}
-	#design-dev-chart #designers:hover::after, #design-dev-chart #designers:focus::after, #design-dev-chart #designers.focus::after {background-color:rgba(220,240,255,.45);}
-}
-@media (min-width:820px) {#design-dev-chart {float:right;width:390px;}}
-/* BLUETOOTH VENN DIAGARAM DATA */
-.design-dev-chart-data {list-style-type:none;padding-left:0;}
-.design-dev-chart-data li {position:relative;opacity:.4;}
-.design-dev-chart-data li.focus {opacity:1;}
-.design-dev-chart-data ::before, .design-dev-chart-data .bootstrap.other.designers::after, .design-dev-chart-data .bootstrap.other::after, .design-dev-chart-data .bootstrap.designers::after, .design-dev-chart-data .other.designers::after {vertical-align:top;margin-top:5px;margin-right:5px;width:10px;height:10px;border:1px solid grey;display:inline-block;border-radius:10px;}
-
-.design-dev-chart-data .bootstrap::before {content:'';background-color:var(--bootstrap);margin-right:20px;}
-.design-dev-chart-data .other::before {content:'';background-color:var(--other);margin-right:20px;}
-.design-dev-chart-data .designers::before {content:'';background-color:var(--designers);margin-right:20px;}
-
-.design-dev-chart-data .bootstrap.other::after, .design-dev-chart-data .bootstrap.designers::after, .design-dev-chart-data .other.designers::after, .design-dev-chart-data .all::after {content:'';position:absolute;top:0;left:15px;}
-.design-dev-chart-data .bootstrap.other::before {content:'';background-color:var(--bootstrap);}
-.design-dev-chart-data .bootstrap.other::after {background-color:var(--other);}
-.design-dev-chart-data .bootstrap.designers::before {content:'';background-color:var(--bootstrap);}
-.design-dev-chart-data .bootstrap.designers::after {background-color:var(--designers);}
-.design-dev-chart-data .other.designers::before {content:'';background-color:var(--other);}
-.design-dev-chart-data .other.designers::after {background-color:var(--designers);}
-.design-dev-chart-data .bootstrap.other.designers::before {content:'';background-color:transparent;margin-right:16px;margin-left:4px;}
-.design-dev-chart-data .bootstrap.other.designers::after {content:'';background-color:transparent;left:10px;}
-</style>
-<script class="case-study-page" type="text/javascript">
-	<!--
-	// This code will add a new <script> element just after the current one
-	// It is important to wrap this code in an HTML comment tag to avoid the closing script tag in the lines below to be parsed by the browser
-	if (typeof jQuery == 'undefined')
-		document.write('<script type="text/javascript" src="../js/jquery.min.js"></script>');
-	-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DL67DCGTZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DL67DCGTZ7');
 </script>
-<script class="case-study-page" type="text/javascript" src="../js/case-study-page.js"></script>
-<script type="text/javascript" src="../js/case-study.js"></script>
-<script type="text/javascript">
-$(document).ready(function() {
-	var chart = $('#design-dev-chart'),
-		data = $('.design-dev-chart-data');;
 
-	chart.on('click','a',function(){
-		//toggle highlight on chart
-		chart.children().removeClass('focus');
-		$(this).addClass('focus');
-		//toggle highlight on needs/pain points
-		data.find('li').removeClass('focus');
-		data.find('.'+$(this).attr('id')).addClass('focus');
-	});
-	chart.on('click','i',function(){
-		chart.children().removeClass('focus');
-		data.find('li').addClass('focus');
-	});
-});
-</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+<link rel="stylesheet" href="fontawesome/css/all.css" media="all">
+<link rel="stylesheet" type="text/css" href="blog.css">
+<script type="text/javascript" src="js/jquery.min.js"></script>
+<script type="text/javascript" src="js/toggle.js"></script>
+<title>B Donahue ("Leo") - Bluetooth Design System</title>
 </head>
 <body>
-<article class="case-study">
-<header>
-	<img src="../images/bluetooth/bluetooth.svg" alt="Bluetooth Logo" />
-	<h1>Bluetooth &lsquo;UX Style Guide&rsquo;</h1>
-	<p>Designing a "single source of truth"</p>
-	<time datetime="2017-09-30">September 30, 2017</time>
-</header>
-<section class="overview">
-	<h2>Overview</h2>
-	<p><strong>Role:</strong> UX Engineer - contractor - 3 months</p>
-	<p><strong>Task:</strong> Design &amp; develop a style guide that the entire company can leverage</p>
-	<p>I was contracted to improve the existing style guide tool, but there were many issues with the tool as described below. In the following sections I'll discuss a few of these issues and what steps I took to address them.</p>
-	<p>The problems, impacts, and goals were determined during a project planning phase. Many of the problems were complaints that the UX team had received but were unable to address with the existing implementation.</p>
-	<p>Although I was hired to make recommendations and to complete work on the existing tool, after conducting user interviews it quickly became apparent that the tool they had was too much work to maintain and was inadequate to meet their needs.</p>
-	<p>Through the interview process, the UX team was able to identify a number of issues surrounding the style guide and its usage, and the primary issues are documented in the next section.</p>
-</section>
-<section>
-	<h2>Problem &amp; Goal Statements
-		<div class="image-alert">Click any image to zoom</div>
-	</h2>
-	<img src="../images/bluetooth/problems_goals.jpg" class="can-zoom invert" alt="Usability Study Mock-up" />
-	<p>The problems we felt we could address through improvements to the style guide are highlighted in yellow below. The remainder of the issues will be addressed by the UX team through policy updates and content inventories.</p>
-	<p class="list-header">Problems:</p>
+<article class="blog container-fluid"><div class="row"><div class="col-12">
+	<nav class="mb-5"><a href="index.html"><img src="favicon.ico" />Portfolio</a></nav>
+	<header class="card-hero bluetooth">
+		<img src="images/bluetooth/bluetooth.svg" alt="Bluetooth" />
+		<h1>Bluetooth Design System</h1>
+	</header>
+	<h2>Researching, architecting, and scaling a code-synced UI component library</h2>
+	<p><time datetime="2017-09-30">September 2017</time> &bull; Design Systems &amp; UX Engineering Lead (3 months) &bull; 4 min read</p>
+
+	<blockquote class="sms slug my-5">
+		<p>Adoption is earned through reliability: teams commit to a design system when documentation stays synchronized with production code</p>
+	</blockquote>
+
+	<h2>1. Context &amp; Mandate</h2>
+	<p><span class="dropcap">B</span>luetooth engaged me for three months to complete updates to an existing component reference. Stakeholder interviews made it clear that patching the legacy tool would preserve high maintenance cost without solving low adoption.</p>
+	<p>I reframed the mandate around establishing a durable Design System and UI Component Library that could unify web properties, applications, branding, and marketing under one maintainable source of truth.</p>
+
+	<hr>
+
+	<h2>2. System Audit</h2>
+	<p>Auditing the existing properties and documentation highlighted the core factors undermining consistency and developer trust:</p>
 	<ul>
-		<li>Developers aren't implementing styles from the guide</li>
-		<li><span class="highlight">There are too many disparate styles and style sheets</span></li>
-		<li>There are disparate styles and UI components across platforms and tools</li>
-		<li><span class="highlight">The style guide provides no definition on when/why to use components</span></li>
-		<li><span class="highlight">The style guide website is not fully responsive</span></li>
-		<li><span class="highlight">The existing style guide is poorly coded</span></li>
+		<li><strong>Fragmented stylesheets:</strong> Competing CSS sources degraded performance and obscured ownership.</li>
+		<li><strong>Cross-platform drift:</strong> Visual styles and component patterns diverged across products and tools.</li>
+		<li><strong>Missing guidance:</strong> Code snippets lacked usage rationale explaining when and why to apply each component.</li>
+		<li><strong>Maintenance drag:</strong> The reference site was brittle, unresponsive, and costly to keep current.</li>
 	</ul>
-	<p class="list-header">Impacts:</p>
+
+	<figure class="full-width">
+		<a href="images/bluetooth/problems_goals.jpg" target="_blank">
+			<img src="images/bluetooth/problems_goals.jpg" class="invert" alt="Audit mapping design system problems, impacts, and goals" />
+		</a>
+		<figcaption><p>Separating tooling and architecture issues from UX policy and content-inventory work</p></figcaption>
+	</figure>
+
+	<hr>
+
+	<h2>3. Audience Research</h2>
+	<p>Interviews across engineering, design, marketing, QA, and leadership identified three distinct consumer profiles with different documentation needs:</p>
 	<ul>
-		<li>User interfaces are inconsistently implemented and harder to maintain</li>
-		<li>Multiple style sheets decreases performance and creates confusion around which styles belong to which properties</li>
-		<li>Users of our products and tools are subject to an inconsistent, poor user experience</li>
-		<li>The style guide website is inconvenient for developers to use</li>
-		<li>The style guide website is difficult for designers to use and maintain</li>
+		<li><strong>Bootstrap engineers:</strong> Framework class names, occasional HTML snippets, and clear release notes.</li>
+		<li><strong>Engineers on other stacks:</strong> Full CSS definitions and visual references decoupled from framework shortcuts.</li>
+		<li><strong>Design, marketing, QA &amp; leadership:</strong> Usage guidelines, pattern files, and cross-property consistency.</li>
 	</ul>
-	<p class="list-header">Goals:</p>
-	<ul>
-		<li>Improved consistency of style implementation</li>
-		<li>Develop a unified set of styles</li>
-		<li>Clearly define usage guidelines around components</li>
-		<li><span class="highlight">Remove obstacles to style guide usage</span></li>
-		<li><span class="highlight">Improve underlying style guide code</span></li>
-		<li><span class="highlight">Minimize maintenance effort</span></li>
+
+	<hr>
+
+	<h2>4. Architecture &amp; Validation</h2>
+	<p>After aligning the UX team on core scope versus non-essentials, I prototyped candidate architectures across <strong>Fabricator</strong>, <strong>AtomicDocs</strong>, and <strong>Swanky Docs</strong>, selecting Fabricator for its maintainability and code-first workflow.</p>
+	<p>Task-based usability testing asked developers to locate the markup and styles required to reproduce a target UI. Observing how engineers searched and scanned shaped an information architecture separating <strong>base elements</strong>, <strong>components</strong>, and <strong>utilities</strong>.</p>
+
+	<figure class="stretch row">
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg1.png" target="_blank">
+				<img src="images/bluetooth/uxsg1.png" class="invert" alt="Prototype base elements" />
+			</a>
+			<figcaption><p>Prototype: base elements</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg2.png" target="_blank">
+				<img src="images/bluetooth/uxsg2.png" class="invert" alt="Prototype components" />
+			</a>
+			<figcaption><p>Prototype: components</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg3.png" target="_blank">
+				<img src="images/bluetooth/uxsg3.png" class="invert" alt="Prototype utilities" />
+			</a>
+			<figcaption><p>Prototype: utilities</p></figcaption>
+		</div>
+	</figure>
+
+	<hr>
+
+	<h2>5. Refinement &amp; Source-of-Truth Pipeline</h2>
+	<p>Because historical discrepancies had made developers hesitant to rely on the documentation, accuracy had to be structural rather than manual. While the staff UX Engineer migrated legacy content, I built and documented an automated generation pipeline that rendered the library directly from source styles&mdash;eliminating copy-paste drift.</p>
+
+	<figure class="stretch row">
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg1f.png" target="_blank">
+				<img src="images/bluetooth/uxsg1f.png" class="invert" alt="Final Bluetooth Design System overview" />
+			</a>
+			<figcaption><p>System overview</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg2f.png" target="_blank">
+				<img src="images/bluetooth/uxsg2f.png" class="invert" alt="Final Bluetooth Design System components" />
+			</a>
+			<figcaption><p>UI component library</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/bluetooth/uxsg3f.png" target="_blank">
+				<img src="images/bluetooth/uxsg3f.png" class="invert" alt="Final Bluetooth Design System form patterns" />
+			</a>
+			<figcaption><p>Form patterns</p></figcaption>
+		</div>
+	</figure>
+
+	<hr>
+
+	<h2>6. Governance &amp; Rollout</h2>
+	<p>To rebuild organizational confidence, I rolled out the finished system to design, engineering, and product management&mdash;demonstrating how the updated information architecture, usage guidance, and automated build process prevented errors and lowered ongoing maintenance overhead.</p>
+
+	<hr>
+
+	<h2>7. Outcomes &amp; Takeaway</h2>
+	<ul class="checklist">
+		<li><i class="far fa-check"></i> Unified fragmented stylesheets and usage guidance around three validated consumer profiles</li>
+		<li><i class="far fa-check"></i> Benchmarked three pattern-library platforms and refined the IA through developer usability testing</li>
+		<li><i class="far fa-check"></i> Shipped and documented a code-synced Design System and UI Component Library (<a href="https://docs.google.com/presentation/d/e/2PACX-1vTxQqvmgk8c1hy0LxPBQ6RWURbNxQ5FqCdg9OqPxPriwsZEyLgRB470g9ABmVXygYpIxwzQZtG5S9fU/pub?start=false&loop=false&delayms=30000" target="_blank">presentation deck</a>, <a href="http://bluetooth-ux.github.io" target="_blank">live system</a>)</li>
 	</ul>
-</section>
-<section>
-	<h2>Research: User Interviews</h2>
-	<img src="../images/bluetooth/interview_schedule.jpg" class="can-zoom invert" alt="Usability Study Mock-up" />
-	<p>Our initial round of interviews conducted with influential developers helped us identify some workflow issues and a general lack of awareness of the intent of the style guide. We were also able to confirm the frustrations with the guide that had been expressed by its few users prior to my start.</p>
-	<p>Reviewing our research data, I was able to identify 3 unique user personas:</p>
-	<ol id="roles">
-		<li class="bootstrap">Developers using Bootstrap</li>
-		<li class="other">Developers on other platforms</li>
-		<li class="designers">Designers, Marketing, QA, and Management</li>
-	</ol>
-	<aside id="design-dev-chart"><a id="bootstrap">Bootstrap<u>Devs</u></a><a id="other"><span>Other<u>Devs</u></span><div></div></a><a id="designers">Designers</a><i>clear</i></aside>
-	<p class="list-header">Needs:</p>
-	<ul class="design-dev-chart-data">
-		<li class="focus bootstrap other designers">Visual reference for styles</li>
-		<li class="focus bootstrap">CSS class names</li>
-		<li class="focus other designers">Element properties (full CSS)</li>
-		<li class="focus bootstrap other">(Occasionally) HTML snippets</li>
-		<li class="focus bootstrap other">Clear documentation about changes</li>
-		<li class="focus designers">Component usage guidelines</li>
-		<li class="focus designers">Pattern files</li>
-	</ul>
-	<p class="list-header">Pain Points:</p>
-	<ul class="design-dev-chart-data">
-		<li class="focus bootstrap other designers">Difficult to find style guide when needed</li>
-		<li class="focus bootstrap designers">Difficult to reference (too much code)</li>
-		<li class="focus other">Difficult to reference (not enough code)</li>
-		<li class="focus bootstrap other designers">Insufficient content (usage guidelines &amp; components)</li>
-		<li class="focus bootstrap designers">Lack of communication about style guide updates</li>
-		<li class="focus designers">Visual styles are not consistent between style guides</li>
-	</ul>
-</section>
-<section>
-	<h2>Research: Prototyping</h2>
-	<div class="gallery"><img class="invert" src="../images/bluetooth/uxsg1.png" alt="Style Guide 'elements'" /><img class="invert" src="../images/bluetooth/uxsg2.png" alt="Style Guide 'components'" /><img class="invert" src="../images/bluetooth/uxsg3.png" alt="Style Guide 'utilities'" /><span>(click to expand)</span><span class="collapse"><i class="fa fa-times"></i> collapse</span></div>
-	<p>After the initial round of interviews, I created a set of low-fi mock-ups in Balsamiq based on the feedback we'd received.</p>
-	<p>Using these mock-ups, I facilitated discussions with the UX team around features and content. Together we determined which features were necessary and which could be cut.</p>
-	<p>Between discussions, I researched a number of existing &#8216;pattern library&#8217; solutions and eventually built prototypes using the 3 platforms that seemed like they would get us closest to our defined goals. The platforms I built prototypes on were: <b>Fabricator</b>, <b>AtomicDocs</b>, and <b>Swanky Docs</b>.</p>
-</section>
-<section>
-	<h2>Research: Usability Study</h2>
-	<img src="../images/bluetooth/uxsg4.png" class="can-zoom invert" alt="Usability Study Mock-up" />
-	<p>After reviewing the pros and cons for each platform, the UX team and I decided on moving forward with Fabricator.</p>
-	<p>Before making any major modifications to the platform, I planned a usability study to determine how well the platform met the developers' needs.</p>
-	<p>Each study session began with a brief overview of the tool, followed by an explanation of the exercise. The participant's goal was to find the corresponding code that was necessary to reproduce the mock-up I'd provided.</p>
-	<p>While the participants worked, I took notes on the ways that they interacted with the tool and asked probing questions around their intent when they got stuck.</p>
-	<p>The observations I made during the study were invaluable to improving the usability of the tool, especially because each participant seemed to have a unique approach to navigating the content.</p>
-</section>
-<section>
-	<h2>Conclusion</h2>
-	<div class="gallery"><img class="invert" src="../images/bluetooth/uxsg1f.png" alt="Final Product: Overview" /><img class="invert" src="../images/bluetooth/uxsg2f.png" alt="Final Product: Components" /><img class="invert" src="../images/bluetooth/uxsg3f.png" alt="Final Product: Form Builder" /><span>(click to expand)</span><span class="collapse"><i class="fa fa-times"></i> collapse</span></div>
-	<p>After discussing my study observations with the team, I proposed a few modifications to the tool including an updated information architecture, and more robust content. The UX team also requested a number of features around navigation and content labels.</p>
-	<p>While the UX Engineer on staff migrated the remaining content from the old guides, I built out and documented a robust framework for generating content and supporting future updates.</p>
-	<p>Finally, I gave a presentation to the designers, developers, and product managers describing the goals of the project, and the features of the final product.</p>
-	<p>Over the course of our research, we'd discovered that many developers were aware of discrepancies in the guides and had a mild fear of relying too heavily on the content as a result. Faith in the tool was the final piece of the puzzle to improve adoption among development teams, and I used the presentation as an opportunity to build faith by explaining how the guide content is generated in a way that significantly reduces the opportunity for errors.</p>
-	<p><a class="play btn" href="https://docs.google.com/presentation/d/e/2PACX-1vTxQqvmgk8c1hy0LxPBQ6RWURbNxQ5FqCdg9OqPxPriwsZEyLgRB470g9ABmVXygYpIxwzQZtG5S9fU/pub?start=false&loop=false&delayms=30000" target="_blank">Final Presentation Deck</a> <a href="http://bluetooth-ux.github.io" class="btn" target="_blank">See the Guide</a></p>
-	<p>My final code commit was September 29, 2017.</p>
-</section>
+	<p><strong>Leadership takeaway:</strong> A design system earns adoption once it operates as reliable infrastructure&mdash;generated from production code, shaped by how teams actually search, and backed by clear governance.</p>
+
+	<footer class="mt-5 text-center">
+		<p>Made by B Donahue</p>
+		<p class="icons">
+			<a class="icon" href="https://linkedin.com/in/donahuebrian" target="_blank"><i class="fab fa-linkedin fa-2x" aria-label="linkedin"></i></a>
+			<span>&bullet;</span>
+			<a class="icon" href="mailto:hello@brownjuice.co"><i class="fad fa-mailbox fa-2x" aria-label="email"></i></a>
+		</p>
+		<p><a href="index.html">Portfolio</a></p>
+	</footer>
+</div></div>
 </article>
 </body>
 </html>
-
-<!-- Process Deck https://docs.google.com/presentation/d/1jgRtkdRXvP1DbhW2Kz-SjQdqNKagpjmoRl_EcZzYWnw/edit#slide=id.p7 -->

@@ -1,0 +1,157 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="description" content="Design Systems and UX case study on improving the Pacific Northwest Seismic Network Map UI for usability, learnability, mobile, and accessibility.">
+<meta name="keywords" content="creative director,UX manager,PNSN,Pacific Northwest Seismic Network,design system,accessibility,map UI,University of Washington">
+<meta name="author" content="B Donahue">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:image" content="/images/pnsn/pnsn-minimal-ui-after.webp"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<base href="../">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DL67DCGTZ7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DL67DCGTZ7');
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+<link rel="stylesheet" href="fontawesome/css/all.css" media="all">
+<link rel="stylesheet" type="text/css" href="blog.css">
+<script type="text/javascript" src="js/jquery.min.js"></script>
+<script type="text/javascript" src="js/toggle.js"></script>
+<title>B Donahue ("Leo") - Pacific Northwest Seismic Network</title>
+<script src="https://kit.fontawesome.com/fe72761270.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<article class="blog container-fluid"><div class="row"><div class="col-12">
+	<nav class="mb-5"><a href="index.html"><img src="favicon.ico" />Portfolio</a></nav>
+	<header class="card-hero pnsn">
+		<i class="card-hero-icon fa-solid fa-wave-square" aria-hidden="true"></i>
+		<h1>Pacific Northwest Seismic Network</h1>
+	</header>
+	<h2>A focused design system improving usability, learnability, and map space for investigating seismic events</h2>
+	<p><time datetime="2024-01-01">University of Washington Geological Survey Portal</time> &bull; Design Systems &amp; UX Lead &bull; 5 min read</p>
+
+	<blockquote class="sms slug my-5">
+		<p>Removing interface chrome, organizing tools by usage, and establishing a reusable component foundation for future updates</p>
+	</blockquote>
+
+	<h2>1. Context &amp; System Scope</h2>
+	<p><span class="dropcap">P</span>NSN (the Pacific Northwest Seismic Network) provides a public-facing map portal for plotting and investigating seismic events. I created a lightweight, focused design system centered on making the map UI easier to learn, easier to operate on mobile and assistive setups, and more spacious for viewing actual seismic data.</p>
+
+	<hr>
+
+	<h2>2. Audit &amp; Usability Challenges</h2>
+	<p>Reviewing the existing portal surfaced visual and structural friction that got in the way of quick seismic investigation:</p>
+	<ul>
+		<li>Excessive UI chrome (outer menus, controls, and panels) crowded the screen and shrank usable map space.</li>
+		<li>Users described the previous interface as &ldquo;clunky&rdquo; and &ldquo;unpolished,&rdquo; hurting learnability and confidence.</li>
+		<li>Events lacked straightforward sorting and filtering, and controls were scattered rather than grouped around real workflows.</li>
+		<li>Mobile interactions and accessibility for visually-impaired users needed stronger structural and visual support.</li>
+	</ul>
+
+	<figure class="two-img row">
+		<div class="col-12 col-md-6">
+			<a href="images/pnsn/pnsn-minimal-ui-before.webp" target="_blank">
+				<img src="images/pnsn/pnsn-minimal-ui-before.webp" alt="PNSN map screen before redesign" />
+			</a>
+			<figcaption><p>Before: heavier chrome competing with the map</p></figcaption>
+		</div>
+		<div class="col-12 col-md-6">
+			<a href="images/pnsn/pnsn-minimal-ui-after.webp" target="_blank">
+				<img src="images/pnsn/pnsn-minimal-ui-after.webp" alt="PNSN map screen after redesign" />
+			</a>
+			<figcaption><p>After: reduced UI footprint maximizing usable map space</p></figcaption>
+		</div>
+	</figure>
+
+	<hr>
+
+	<h2>3. User Workflows &amp; Accessibility Priorities</h2>
+	<p>Because the map screen exists primarily for plotting and analyzing seismic events, every decision centered on reducing clutter around the map while improving clarity for both everyday visitors and specialists&mdash;including mobile users and visually-impaired users who depend on clear hierarchy, legible contrast, and predictable interaction patterns.</p>
+
+	<hr>
+
+	<h2>4. System Architecture &amp; Key Design Decisions</h2>
+	<ul>
+		<li><strong>Maximized map viewport:</strong> Reduced the overall size of surrounding UI chrome so the seismic map fills the screen cleanly.</li>
+		<li><strong>Sortable &amp; filterable event list:</strong> Kept the <em>Recent Events List</em> expandable and added sorting by magnitude, time, or depth. Selecting an event opens consolidated details aligned to user preferences (such as metric vs. imperial units).</li>
+		<li><strong>Usage-based tool grouping:</strong> Consolidated settings inside one <em>Control Panel</em>&mdash;combining the Map Legend and Magnitude filter so visual symbols correlate directly with filter options&mdash;and condensed analysis actions into an accessible <em>Analyze-Event Panel</em> that links cross-sections straight back to highlighted events.</li>
+		<li><strong>Mobile &amp; accessibility polish:</strong> Improved layout hierarchy and interaction behavior for smaller viewports and visually-impaired users.</li>
+	</ul>
+
+	<figure class="stretch row">
+		<div class="col-12 col-md-4">
+			<a href="images/pnsn/pnsn-events-panel-after.webp" target="_blank">
+				<img src="images/pnsn/pnsn-events-panel-after.webp" alt="Redesigned Recent Events List with sorting controls" />
+			</a>
+			<figcaption><p>Sortable Recent Events List</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/pnsn/pnsn-control-panel-after.webp" target="_blank">
+				<img src="images/pnsn/pnsn-control-panel-after.webp" alt="Consolidated Control Panel with Map Legend and Magnitude filter" />
+			</a>
+			<figcaption><p>Control Panel &amp; integrated legend</p></figcaption>
+		</div>
+		<div class="col-12 col-md-4">
+			<a href="images/pnsn/pnsn-analyze-panel-after.webp" target="_blank">
+				<img src="images/pnsn/pnsn-analyze-panel-after.webp" alt="Condensed Analyze-Event Panel" />
+			</a>
+			<figcaption><p>Analyze-Event Panel</p></figcaption>
+		</div>
+	</figure>
+	<p>Additional views: <a href="images/pnsn/pnsn-events-panel-selected-event-after.webp" target="_blank">Event Selected details</a> (<a href="images/pnsn/pnsn-events-panel-selected-event-before.webp" target="_blank">before</a>), <a href="images/pnsn/pnsn-events-panel-before.webp" target="_blank">events before</a>, <a href="images/pnsn/pnsn-control-panel-before.webp" target="_blank">control panel before</a>, and <a href="images/pnsn/pnsn-analyze-panel-before.webp" target="_blank">analyze panel before</a>.</p>
+
+	<hr>
+
+	<h2>5. Documentation &amp; Engineering Handoff</h2>
+	<p>Alongside the refreshed UI components, I created precise development documentation separating each design into <strong>containers</strong> and <strong>elements</strong> so engineers could implement layouts accurately and extend the interface without guesswork.</p>
+
+	<figure class="two-img row">
+		<div class="col-12 col-md-6">
+			<a href="images/pnsn/pnsn-ui-designs.webp" target="_blank">
+				<img src="images/pnsn/pnsn-ui-designs.webp" alt="Modernized UI component library for PNSN" />
+			</a>
+			<figcaption><p>Modernized UI component designs</p></figcaption>
+		</div>
+		<div class="col-12 col-md-6">
+			<a href="images/pnsn/pnsn-dev-guidelines.webp" target="_blank">
+				<img src="images/pnsn/pnsn-dev-guidelines.webp" alt="Development documentation separating containers and elements" />
+			</a>
+			<figcaption><p>Component &amp; container engineering specs</p></figcaption>
+		</div>
+	</figure>
+
+	<hr>
+
+	<h2>6. Foundation for Future Updates</h2>
+	<p>Rather than treating the redesign as a one-off visual refresh, the compact design system and container/element documentation gave the team a consistent foundation for shipping future features and functional improvements cleanly.</p>
+
+	<hr>
+
+	<h2>7. Outcomes &amp; Leadership Takeaways</h2>
+	<ul class="checklist">
+		<li><i class="far fa-check"></i> Reduced UI chrome to maximize usable map space for plotting and investigating seismic events</li>
+		<li><i class="far fa-check"></i> Made events sortable and filterable, grouped tools by usage, and improved mobile and visually-impaired usability</li>
+		<li><i class="far fa-check"></i> Delivered a small design system and container/element documentation laying the groundwork for visually consistent future updates</li>
+	</ul>
+	<p><strong>Leadership takeaway:</strong> A design system does not need to be massive to have leverage&mdash;right-sizing components and documenting container boundaries clearly gives specialized teams consistency without slowing them down.</p>
+
+	<footer class="mt-5 text-center">
+		<p>Made by B Donahue</p>
+		<p class="icons">
+			<a class="icon" href="https://linkedin.com/in/donahuebrian" target="_blank"><i class="fab fa-linkedin fa-2x" aria-label="linkedin"></i></a>
+			<span>&bullet;</span>
+			<a class="icon" href="mailto:hello@brownjuice.co"><i class="fad fa-mailbox fa-2x" aria-label="email"></i></a>
+		</p>
+		<p><a href="index.html">Portfolio</a></p>
+	</footer>
+</div></div>
+</article>
+</body>
+</html>

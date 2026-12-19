@@ -133,3 +133,80 @@ function adjustOffset() {
     $('body').removeAttr('style');
   }
 }
+
+(function() {
+  var VT_KEY = 'portfolio-vt-href';
+
+  function clearTransitionNames() {
+    document.querySelectorAll('.flex-grid figure').forEach(function(fig) {
+      if (fig.style.viewTransitionName === 'card-expand') {
+        fig.style.viewTransitionName = '';
+      }
+    });
+  }
+
+  function findCardFigureByHref(href) {
+    if (!href) return null;
+    var links = document.querySelectorAll('.flex-grid a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      if (link.getAttribute('href') === href || link.href === href) {
+        return link.querySelector('figure');
+      }
+    }
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    var link = event.target.closest('.flex-grid a[href]');
+    if (!link || link.classList.contains('dynamicLoad') || link.hasAttribute('disabled')) {
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    clearTransitionNames();
+    var fig = link.querySelector('figure');
+    if (fig) {
+      fig.style.viewTransitionName = 'card-expand';
+    }
+    try {
+      sessionStorage.setItem(VT_KEY, link.href);
+    } catch (e) {}
+  });
+
+  window.addEventListener('pageswap', function(event) {
+    if (!event.viewTransition) return;
+    var targetUrl = event.activation && event.activation.entry && event.activation.entry.url;
+    if (!targetUrl) return;
+    clearTransitionNames();
+    var fig = findCardFigureByHref(targetUrl);
+    if (fig) {
+      fig.style.viewTransitionName = 'card-expand';
+      try {
+        sessionStorage.setItem(VT_KEY, targetUrl);
+      } catch (e) {}
+    }
+  });
+
+  window.addEventListener('pagereveal', function(event) {
+    if (!event.viewTransition) return;
+    var fromUrl = null;
+    if (window.navigation && navigation.activation && navigation.activation.from) {
+      fromUrl = navigation.activation.from.url;
+    }
+    if (!fromUrl) {
+      try {
+        fromUrl = sessionStorage.getItem(VT_KEY);
+      } catch (e) {}
+    }
+    if (!fromUrl) return;
+    var fig = findCardFigureByHref(fromUrl);
+    if (!fig) return;
+    clearTransitionNames();
+    fig.style.viewTransitionName = 'card-expand';
+    event.viewTransition.finished.finally(function() {
+      clearTransitionNames();
+    });
+  });
+})();

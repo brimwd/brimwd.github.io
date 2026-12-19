@@ -246,12 +246,34 @@ h1.my-name {font-size:1.6em;font-weight:100;}
   .work .apple:hover figure::after {filter:blur(15px);opacity:1;}
 }
 
+/* DESIGN EXTERNSHIP */
+figure.design-externship {background-color:#18202c;background-image:radial-gradient(circle at 85% 20%, rgba(245, 207, 71, 0.28), transparent 58%);color:white;}
+figure.design-externship h4 {margin:0;font-size:1.15em;letter-spacing:-0.01em;}
+figure.design-externship:hover {background-color:#101722;}
+figure.design-externship.app {background-color:#10233f;background-image:radial-gradient(circle at 82% 22%, rgba(78, 163, 255, 0.36), transparent 58%);}
+figure.design-externship.app:hover {background-color:#0b1729;}
+figure.design-externship.games {background-color:#262112;background-image:radial-gradient(circle at 80% 25%, rgba(245, 207, 71, 0.4), transparent 58%);}
+figure.design-externship.games:hover {background-color:#19160d;}
+/* WOVEN CITY */
+figure.woven {background-color:#152224;background-image:radial-gradient(circle at 82% 20%, rgba(79, 179, 169, 0.32), transparent 58%);color:white;}
+figure.woven h4 {margin:0;font-size:1.15em;letter-spacing:-0.01em;}
+figure.woven:hover {background-color:#0e1719;}
+figure.woven.portal {background-color:#132329;background-image:radial-gradient(circle at 82% 20%, rgba(74, 169, 194, 0.34), transparent 58%);}
+figure.woven.portal:hover {background-color:#0c171b;}
+figure.woven.systems {background-color:#16202e;background-image:radial-gradient(circle at 80% 22%, rgba(99, 155, 224, 0.34), transparent 58%);}
+figure.woven.systems:hover {background-color:#0f1620;}
+figure.woven.infosec {background-color:#171c2b;background-image:radial-gradient(circle at 80% 22%, rgba(114, 137, 218, 0.34), transparent 58%);}
+figure.woven.infosec:hover {background-color:#101420;}
 /* AMAZON */
 figure.amazon {background-color:#f29d39;background-image:radial-gradient(ellipse,#f29d39 50%,#f58109);background-size:140% 130%;background-position:90% 100%;color:white;}
 figure.amazon.instant {background-color:#48a6de;background-image:radial-gradient(ellipse,#48a6de 50%,#347aad);}
 /* BLUETOOTH */
 figure.bluetooth {background:url(images/bluetooth/chevrons-blue-transp.png) repeat center;background-color:#40a0fc;background-size:110px 110px;color:white;}
 figure.bluetooth:hover {background-size:98px 98px;}
+/* PNSN */
+figure.pnsn {background-color:#1f2d3a;background-image:radial-gradient(circle at 80% 25%, rgba(235, 130, 52, 0.36), transparent 58%);color:white;}
+figure.pnsn h4 {margin:0;font-size:1.15em;letter-spacing:-0.01em;}
+figure.pnsn:hover {background-color:#15202a;}
 /* BOB */
 figure.bob {background:url(images/bob-books/bob-bg.jpg) no-repeat center;background-size:108% 108%;color:#4f5354;}
 figure.bob:hover {background-size:100% 100%;}
@@ -404,4 +426,38 @@ figure.soon h4 {color:#deebf2;}
 @media (prefers-color-scheme:dark) and (min-width:375px) {
 .flex-grid figure {opacity:0.8;}
 .flex-grid a:hover figure {box-shadow:none;opacity:1;}
+}
+
+/* CARD ICONS */
+.flex-grid .card-icon {
+  font-size:2.4rem;
+  line-height:1;
+  margin-bottom:0.35em;
+  opacity:0.92;
+  transition:transform 200ms ease, opacity 200ms ease;
+}
+.flex-grid a:hover .card-icon {
+  transform:scale(1.1);
+  opacity:1;
+}
+
+/* CROSS-DOCUMENT VIEW TRANSITIONS */
+@view-transition {
+  navigation:auto;
+}
+::view-transition-group(card-expand) {
+  animation-duration:0.42s;
+  animation-timing-function:cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(card-expand),
+::view-transition-new(card-expand) {
+  height:100%;
+  object-fit:cover;
+  border-radius:8px;
+  overflow:clip;
+}
+@media (prefers-reduced-motion:reduce) {
+  @view-transition {
+    navigation:none;
+  }
 }

@@ -1,0 +1,517 @@
+/* ==========================================================================
+   Featured Work Showcases — Card Stack (jQuery, Viewport-Gated)
+   Left:   Deck of uncropped cards; top card slowly expands from center,
+           then quickly zooms & fades out to move to the bottom of the stack
+   Right:  Title, overview & auto-looping project links (12s cycle)
+   Bottom: Existing .flex-grid cards with mouse-responsive 3D tilt & shadow
+   ========================================================================== */
+
+:root {
+  --showcase-border: rgba(42, 42, 47, 0.11);
+  --showcase-surface: rgba(255, 255, 255, 0.78);
+  --showcase-surface-active: #ffffff;
+  --showcase-duration: 12000ms;
+  --stack-card-bg: #ffffff;
+  --stack-card-border: rgba(20, 24, 34, 0.08);
+  --stack-card-shadow: 0 18px 44px -18px rgba(15, 20, 32, 0.28),
+                       0 6px 16px -8px rgba(15, 20, 32, 0.14);
+  --tilt-shadow-color: rgba(18, 22, 33, 0.26);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --showcase-border: rgba(255, 255, 255, 0.12);
+    --showcase-surface: rgba(255, 255, 255, 0.04);
+    --showcase-surface-active: rgba(255, 255, 255, 0.09);
+    --stack-card-bg: #181c24;
+    --stack-card-border: rgba(255, 255, 255, 0.12);
+    --stack-card-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.72),
+                         0 8px 18px -8px rgba(0, 0, 0, 0.52);
+    --tilt-shadow-color: rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* 2-column showcase container */
+.work-showcase {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+  margin: 52px 0 76px;
+}
+
+@media screen and (min-width: 900px) {
+  .work-showcase {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+    gap: 48px;
+    margin: 64px 0 96px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Left Column: Responsive Card Stack Stage
+   -------------------------------------------------------------------------- */
+.showcase-stage-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.showcase-stage {
+  position: relative;
+  width: 100%;
+  min-height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+@media screen and (min-width: 670px) {
+  .showcase-stage {
+    min-height: 360px;
+  }
+}
+
+@media screen and (min-width: 900px) {
+  .showcase-stage {
+    min-height: 410px;
+  }
+}
+
+/* Container holding the deck for the active project — pinned absolute so stacks never sit side-by-side */
+.card-stack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.card-stack.is-exiting-stack {
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Individual physical card inside the deck */
+.stack-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 92%;
+  max-height: 92%;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--stack-card-bg);
+  border: 1px solid var(--stack-card-border);
+  box-shadow: var(--stack-card-shadow);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 420ms ease,
+              box-shadow 420ms ease;
+}
+
+/* Uncropped image inside a card — overrides style.css `.work img` */
+.work .showcase-stage .stack-card img.stack-media {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  object-fit: contain;
+  transition: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media screen and (min-width: 670px) {
+  .work .showcase-stage .stack-card img.stack-media {
+    max-height: 330px;
+  }
+}
+
+@media screen and (min-width: 900px) {
+  .work .showcase-stage .stack-card img.stack-media {
+    max-height: 375px;
+  }
+}
+
+/* Stack depth positions */
+.stack-card[data-depth="0"] {
+  z-index: 40;
+  opacity: 1;
+  transform: translate(0px, 0px) rotate(0deg) scale(1);
+}
+
+.stack-card[data-depth="1"] {
+  z-index: 30;
+  opacity: 0.94;
+  transform: translate(12px, 12px) rotate(-1.6deg) scale(0.94);
+}
+
+.stack-card[data-depth="2"] {
+  z-index: 20;
+  opacity: 0.8;
+  transform: translate(-12px, 22px) rotate(1.8deg) scale(0.89);
+}
+
+.stack-card[data-depth="3"] {
+  z-index: 10;
+  opacity: 0.58;
+  transform: translate(6px, 30px) rotate(-1deg) scale(0.84);
+}
+
+.stack-card.is-hidden-depth {
+  z-index: 5;
+  opacity: 0;
+  transform: translate(0px, 34px) rotate(0deg) scale(0.8);
+}
+
+/* Disable CSS transition while Web Animations API drives expand / exit */
+.stack-card.is-animating {
+  transition: none;
+}
+
+/* Brand card (Apple Bridge) matching the deck dimensions */
+.stack-card.is-brand-card {
+  width: min(86%, 460px);
+  aspect-ratio: 16 / 10;
+  flex-direction: column;
+  padding: 32px;
+  text-align: center;
+  background: #14171f;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.work .showcase-stage .stack-card.is-brand-card img.brand-logo {
+  position: static;
+  width: 72px;
+  height: 72px;
+  max-width: none;
+  max-height: none;
+  margin: 0 0 16px;
+  object-fit: contain;
+  filter: invert(1);
+  transition: none;
+}
+
+.work .showcase-stage .stack-card.is-brand-card p.brand-note {
+  max-width: 30ch;
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* Text-only title intro shown in front of the incoming card set */
+.stack-title-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.96),
+               0 4px 24px rgba(255, 255, 255, 0.9),
+               0 0 42px rgba(255, 255, 255, 0.78);
+  will-change: transform, opacity;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stack-title-intro {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.96),
+                 0 4px 26px rgba(0, 0, 0, 0.92),
+                 0 0 44px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Right Column: Eyebrow, Title, Overview & Auto-Looping Project Links
+   -------------------------------------------------------------------------- */
+.showcase-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.work .showcase-eyebrow {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-med);
+}
+
+.work .showcase-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--highlight);
+}
+
+.work .showcase-overview {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--text);
+  opacity: 0.88;
+  max-width: 48ch;
+}
+
+.showcase-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.showcase-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px 15px;
+  border-radius: 12px;
+  background: var(--showcase-surface);
+  border: 1px solid var(--showcase-border);
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 240ms ease,
+              background-color 240ms ease,
+              box-shadow 240ms ease;
+}
+
+.showcase-link-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text);
+  background: rgba(128, 128, 128, 0.1);
+  transition: background-color 240ms ease, color 240ms ease, transform 240ms ease;
+}
+
+.work .showcase-link-icon img {
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
+  margin: 0;
+  object-fit: contain;
+  transition: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .work .showcase-link-icon img.invert-dark {
+    filter: invert(1);
+  }
+}
+
+.showcase-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.showcase-link-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  transition: color 220ms ease;
+}
+
+.showcase-link-desc {
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text);
+  opacity: 0.66;
+}
+
+.showcase-link-arrow {
+  font-size: 0.85rem;
+  color: var(--highlight);
+  opacity: 0.25;
+  transform: translateX(-4px);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.showcase-link:hover,
+.showcase-link:focus-visible,
+.showcase-link.is-active {
+  background: var(--showcase-surface-active);
+  border-color: var(--highlight);
+  transform: translateX(6px);
+  box-shadow: 0 12px 30px -16px rgba(214, 74, 74, 0.35),
+              0 4px 12px -8px rgba(0, 0, 0, 0.14);
+  outline: none;
+}
+
+.showcase-link.is-active .showcase-link-icon,
+.showcase-link:hover .showcase-link-icon,
+.showcase-link:focus-visible .showcase-link-icon {
+  background: var(--highlight);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.showcase-link.is-active .showcase-link-icon img,
+.showcase-link:hover .showcase-link-icon img,
+.showcase-link:focus-visible .showcase-link-icon img {
+  filter: brightness(0) invert(1);
+}
+
+.showcase-link.is-active .showcase-link-name,
+.showcase-link:hover .showcase-link-name,
+.showcase-link:focus-visible .showcase-link-name {
+  color: var(--highlight);
+}
+
+.showcase-link.is-active .showcase-link-arrow,
+.showcase-link:hover .showcase-link-arrow,
+.showcase-link:focus-visible .showcase-link-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 12-second auto-advance progress bar along active link bottom edge */
+.showcase-link-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #fc9362, var(--highlight));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.showcase-link.is-active .showcase-link-progress {
+  opacity: 1;
+  animation: linkProgress var(--showcase-duration) linear forwards;
+}
+
+.work-showcase.is-paused .showcase-link.is-active .showcase-link-progress,
+.work-showcase.is-inactive .showcase-link.is-active .showcase-link-progress {
+  animation-play-state: paused;
+}
+
+@keyframes linkProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.more-work-heading {
+  margin-top: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom .flex-grid: Mouse-Position-Responsive 3D Perspective & Shadow
+   -------------------------------------------------------------------------- */
+.flex-grid a.is-tilt-card {
+  perspective: 900px;
+}
+
+.flex-grid a.is-tilt-card figure {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  --sx: 0px;
+  --sy: 14px;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 220ms ease;
+  will-change: transform;
+}
+
+.flex-grid a.is-tilt-card.is-tilting figure {
+  transition: transform 70ms linear, box-shadow 100ms linear;
+}
+
+.flex-grid a.is-tilt-card:hover figure {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04) translateZ(10px);
+  box-shadow: var(--sx) var(--sy) 36px -10px var(--tilt-shadow-color),
+              0 12px 24px -14px rgba(214, 74, 74, 0.25);
+}
+
+.flex-grid a.is-tilt-card figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.22),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+  z-index: 4;
+}
+
+.flex-grid a.is-tilt-card.apple figure::after {
+  background: url(images/apple-logo-rainbow.svg) center center no-repeat;
+  background-size: contain;
+  inset: auto 0 auto 0;
+  top: 65px;
+  opacity: 0;
+  z-index: 0;
+}
+
+.flex-grid a.is-tilt-card:not(.apple):hover figure::after {
+  opacity: 1;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .stack-card,
+  .showcase-link,
+  .flex-grid a.is-tilt-card figure {
+    transition: none !important;
+  }
+  .showcase-link.is-active .showcase-link-progress {
+    animation: none !important;
+  }
+}
