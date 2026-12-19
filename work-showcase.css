@@ -36,8 +36,16 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 32px;
-  align-items: center;
+  align-items: start;
   margin: 52px 0 76px;
+  position: relative;
+}
+.work-showcase:nth-of-type(even)::after {
+  content:'';
+  position:absolute;
+  z-index: -1;
+  inset:-32px -50vw -40px;
+  background-color:var(--bg2);
 }
 
 @media screen and (min-width: 900px) {
@@ -45,6 +53,9 @@
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
     gap: 48px;
     margin: 64px 0 96px;
+  }
+  .work-showcase:nth-of-type(even)::after {
+    inset:-64px -50vw -54px;
   }
 }
 
@@ -258,7 +269,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: 0;
   min-width: 0;
 }
 
@@ -275,12 +286,12 @@
   margin: 0;
   font-size: clamp(1.7rem, 2.5vw, 2.15rem);
   font-weight: 300;
-  line-height: 1.15;
+  line-height: 1.55;
   color: var(--highlight);
 }
 
 .work .showcase-overview {
-  margin: 0 0 8px;
+  margin: 0 0 1rem;
   font-size: 0.98rem;
   line-height: 1.6;
   color: var(--text);
@@ -381,7 +392,7 @@
 .showcase-link.is-active {
   z-index: 2;
   background: var(--showcase-surface-active);
-  border-color: var(--highlight);
+  border-color: var(--selection);
   transform: scale(1.05);
   box-shadow: 0 12px 30px -16px rgba(214, 74, 74, 0.35),
               0 4px 12px -8px rgba(0, 0, 0, 0.14);
@@ -432,6 +443,8 @@
   border: 1px solid var(--showcase-border);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 10;
 }
 
 .showcase-pills {
@@ -451,8 +464,9 @@
   background: rgba(128, 128, 128, 0.28);
   overflow: hidden;
   cursor: pointer;
-  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 220ms ease,
+  transition: width var(--pill-transition-duration, 560ms) ease-in-out,
+              background-color var(--pill-transition-duration, 560ms) ease-in-out,
+              opacity var(--pill-transition-duration, 560ms) ease-in-out,
               transform 180ms ease;
 }
 
@@ -464,7 +478,7 @@
 }
 
 .showcase-pill.is-done {
-  background: var(--highlight);
+  background: var(--text);
   opacity: 0.45;
 }
 
@@ -477,7 +491,10 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #fc9362, var(--highlight));
+  background: linear-gradient(90deg, oklch(from var(--text) l c h / .4), oklch(from var(--text) l c h / .8));
+  background-size: 34px 7px;
+  background-repeat: repeat-y;
+  background-attachment: right center;
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;

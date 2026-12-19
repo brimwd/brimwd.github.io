@@ -41,6 +41,7 @@
     stackEnterEasing: 'cubic-bezier(0.42, 0, 0.58, 1)',
     stackIntroEnterEasing: 'cubic-bezier(0.42, 0, 0.58, 1)',    // Smooth ease-in-out while title is visible
     stackIntroFinishEasing: 'cubic-bezier(0.42, 0, 0.72, 0.5)',  // Continuous acceleration into full clarity & motion
+    pillSwitchDelayMs: 150,     // Brief hold at 100% fill before switching to expand the next pill
     pillResumeDelayMs: 3000,    // Resume delay after user stops hovering a progress pill
 
     // Viewport "active band" as fractions of window height (0 = top, 1 = bottom).
@@ -195,6 +196,7 @@
     var cascadeTimer = null;
     var pauseTimer = null;
     var introTimer = null;
+    var pillSwitchTimer = null;
 
     // Build bottom-center progress pills + global play/pause button
     var $controls = $('<div>', { 'class': 'showcase-controls', 'role': 'group', 'aria-label': 'Slide controls' });
@@ -213,6 +215,7 @@
         '<path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z"></path>' +
       '</svg>'
     );
+    $controls.css('--pill-transition-duration', CONFIG.exitDurationMs + 'ms');
     $controls.append($pillsWrap, $playPauseBtn);
     var $stageWrap = $root.find('.showcase-stage-wrap');
     ($stageWrap.length ? $stageWrap : $root).append($controls);
@@ -240,7 +243,7 @@
 
     function updatePills(activeSlideIdx, restartAnim) {
       var $pills = $pillsWrap.find('.showcase-pill');
-      var perCardMs = CONFIG.growDurationMs + CONFIG.exitDurationMs;
+      var perCardMs = CONFIG.growDurationMs;
       $pills.each(function (i) {
         var $p = $(this);
         var $fill = $p.find('.showcase-pill-fill');
@@ -249,11 +252,15 @@
           $fill.css('animation', 'none');
         } else if (i === activeSlideIdx) {
           $p.removeClass('is-done').addClass('is-active').attr('aria-current', 'true');
-          if (restartAnim && $fill.length) {
-            $fill.css('animation', 'none');
-            void $fill[0].offsetWidth;
-            $fill.css('--pill-duration', perCardMs + 'ms');
-            $fill.css('animation', '');
+          if ($fill.length) {
+            if (restartAnim) {
+              $fill.css('animation', 'none');
+              void $fill[0].offsetWidth;
+              $fill.css('--pill-duration', perCardMs + 'ms');
+              $fill.css('animation', '');
+            } else {
+              $fill.css('animation', 'none');
+            }
           }
         } else {
           $p.removeClass('is-done is-active').attr('aria-current', 'false');
@@ -262,7 +269,7 @@
       });
     }
 
-    function renderPills(items) {
+    function renderPills(items, deferExpand) {
       $pillsWrap.empty();
       if (!items || !items.length) return;
       $.each(items, function (i) {
@@ -270,7 +277,7 @@
           type: 'button',
           'class': 'showcase-pill',
           'aria-label': 'Show image ' + (i + 1) + ' of ' + items.length,
-          'aria-current': i === 0 ? 'true' : 'false'
+          'aria-current': (!deferExpand && i === 0) ? 'true' : 'false'
         }).append($('<span>', { 'class': 'showcase-pill-fill' }));
 
         $pill.on('mouseenter focus', function () {
@@ -287,7 +294,9 @@
 
         $pillsWrap.append($pill);
       });
-      updatePills(0, true);
+      // Wait for startTopCard() to kick off the fill so it stays locked to topAnim.
+      // When deferExpand is true, keep all pills compact so pill 0 can expand with the entrance animation.
+      updatePills(deferExpand ? -1 : 0, false);
     }
 
     function jumpToSlide(targetIdx, pauseFromPill) {
@@ -295,6 +304,7 @@
       clearPillResumeTimer();
       clearTransitionTimers();
       cancelTopAnim();
+      $controls.css('--pill-transition-duration', CONFIG.exitDurationMs + 'ms');
 
       generation += 1;
       var myGen = generation;
@@ -346,6 +356,7 @@
       if (cascadeTimer) { clearTimeout(cascadeTimer); cascadeTimer = null; }
       if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
       if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+      if (pillSwitchTimer) { clearTimeout(pillSwitchTimer); pillSwitchTimer = null; }
       $stage.find('.stack-title-intro').remove();
     }
 
@@ -500,6 +511,24 @@
       var poppedItem = $card.data('media-item');
       var remainingCards = cards.slice(1);
 
+      // Pill just hit 100% as exit begins — hold briefly so full state is visible, then switch
+      var nextPillIdx = null;
+      if (isHovered && currentItems.length) {
+        nextPillIdx = (currentSlideIndex + 1) % currentItems.length;
+      } else if (remainingCards.length && currentItems.length) {
+        nextPillIdx = Math.min(currentItems.length - 1, currentSlideIndex + 1);
+      } else if (currentItems.length) {
+        nextPillIdx = currentItems.length; // mark final pill done as last card exits
+      }
+      if (pillSwitchTimer) { clearTimeout(pillSwitchTimer); pillSwitchTimer = null; }
+      if (nextPillIdx !== null) {
+        pillSwitchTimer = setTimeout(function () {
+          pillSwitchTimer = null;
+          if (myGen !== generation) return;
+          updatePills(nextPillIdx, false);
+        }, CONFIG.pillSwitchDelayMs);
+      }
+
       if (isHovered) {
         // Hover mode: rotate card back to bottom of deck
         var rotated = remainingCards.concat([$card]);
@@ -516,7 +545,6 @@
           isExiting = false;
           if (currentItems.length) {
             currentSlideIndex = (currentSlideIndex + 1) % currentItems.length;
-            updatePills(currentSlideIndex, true);
           }
           startTopCard(myGen);
         };
@@ -557,7 +585,6 @@
           } else {
             if (currentItems.length) {
               currentSlideIndex = Math.min(currentItems.length - 1, currentSlideIndex + 1);
-              updatePills(currentSlideIndex, true);
             }
             startTopCard(myGen);
           }
@@ -591,6 +618,7 @@
       if (typeof el.animate !== 'function') return;
 
       $top.addClass('is-animating');
+      updatePills(currentSlideIndex, true);
       topAnim = el.animate(
         [
           { transform: 'translate(0px, 0px) rotate(0deg) scale(1)' },
@@ -642,10 +670,12 @@
       currentSlideIndex = 0;
       currentStackEl = $newStack;
       $stage.append($newStack);
-      renderPills(currentItems);
+      renderPills(currentItems, animateEntrance && !prefersReducedMotion);
 
       if (animateEntrance && !prefersReducedMotion && typeof $newStack[0].animate === 'function') {
         isTransitioning = true;
+        // Commit the compact pill state before expanding pill 0 on the next frame
+        if ($pillsWrap.length) { void $pillsWrap[0].offsetWidth; }
 
         if (deferStart) {
           // Single continuous multi-keyframe animation so the deck NEVER stops growing
@@ -660,6 +690,12 @@
             opacity: CONFIG.stackIntroStartOpacity,
             transform: 'scale(' + CONFIG.stackEnterScale + ')',
             filter: 'blur(' + CONFIG.stackIntroBlurStartPx + 'px)'
+          });
+
+          window.requestAnimationFrame(function () {
+            if (myGen !== generation) return;
+            $controls.css('--pill-transition-duration', totalIntroMs + 'ms');
+            updatePills(0, false);
           });
 
           var continuousAnim = $newStack[0].animate(
@@ -694,6 +730,7 @@
           $newStack.data('intro-anim', continuousAnim);
           continuousAnim.onfinish = function () {
             if (myGen !== generation) return;
+            $controls.css('--pill-transition-duration', CONFIG.exitDurationMs + 'ms');
             $newStack.css({ opacity: 1, transform: '', filter: '' });
             $newStack.removeData('intro-anim');
             continuousAnim.cancel();
@@ -701,6 +738,12 @@
             startTopCard(myGen);
           };
         } else {
+          window.requestAnimationFrame(function () {
+            if (myGen !== generation) return;
+            $controls.css('--pill-transition-duration', CONFIG.stackEnterMs + 'ms');
+            updatePills(0, false);
+          });
+
           var enterAnim = $newStack[0].animate(
             [
               { opacity: 0, transform: 'scale(' + CONFIG.stackEnterScale + ')' },
@@ -715,6 +758,7 @@
           $newStack.data('intro-anim', enterAnim);
           enterAnim.onfinish = function () {
             if (myGen !== generation) return;
+            $controls.css('--pill-transition-duration', CONFIG.exitDurationMs + 'ms');
             $newStack.css({ opacity: 1, transform: '', filter: '' });
             $newStack.removeData('intro-anim');
             enterAnim.cancel();
@@ -751,6 +795,7 @@
       isExiting = false;
       clearTransitionTimers();
       cancelTopAnim();
+      $controls.css('--pill-transition-duration', CONFIG.exitDurationMs + 'ms');
 
       $links.removeClass('is-active').attr('aria-current', 'false');
       $link.addClass('is-active').attr('aria-current', 'true');
