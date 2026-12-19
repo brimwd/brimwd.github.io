@@ -41,6 +41,7 @@
     stackEnterEasing: 'cubic-bezier(0.42, 0, 0.58, 1)',
     stackIntroEnterEasing: 'cubic-bezier(0.42, 0, 0.58, 1)',    // Smooth ease-in-out while title is visible
     stackIntroFinishEasing: 'cubic-bezier(0.42, 0, 0.72, 0.5)',  // Continuous acceleration into full clarity & motion
+    pillResumeDelayMs: 3000,    // Resume delay after user stops hovering a progress pill
 
     // Viewport "active band" as fractions of window height (0 = top, 1 = bottom).
     // Ordered largest minWidth first.
@@ -54,6 +55,17 @@
 
   var prefersReducedMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Shared global pause state controlled by the play/pause button on any showcase
+  var globalPaused = false;
+  var allInstances = [];
+
+  function setGlobalPaused(nextPaused) {
+    globalPaused = !!nextPaused;
+    $.each(allInstances, function (_, inst) {
+      inst.syncGlobalPause();
+    });
+  }
 
   var PROJECT_MEDIA = {
     'de-lms': [
@@ -171,8 +183,12 @@
     var isInBand = false;
     var isExiting = false;
     var isTransitioning = false;
+    var pillPaused = false;
+    var pillResumeTimer = null;
     var cards = [];
     var usedItems = [];
+    var currentItems = [];
+    var currentSlideIndex = 0;
     var currentStackEl = null;
     var topAnim = null;
     var generation = 0;
@@ -180,10 +196,144 @@
     var pauseTimer = null;
     var introTimer = null;
 
+    // Build bottom-center progress pills + global play/pause button
+    var $controls = $('<div>', { 'class': 'showcase-controls', 'role': 'group', 'aria-label': 'Slide controls' });
+    var $pillsWrap = $('<div>', { 'class': 'showcase-pills' });
+    var $playPauseBtn = $('<button>', {
+      type: 'button',
+      'class': 'showcase-play-pause',
+      'aria-label': 'Pause all showcases',
+      'aria-pressed': 'false'
+    }).html(
+      '<svg class="icon-pause" viewBox="0 0 12 12" aria-hidden="true">' +
+        '<rect x="2" y="1.5" width="3" height="9" rx="0.8"></rect>' +
+        '<rect x="7" y="1.5" width="3" height="9" rx="0.8"></rect>' +
+      '</svg>' +
+      '<svg class="icon-play" viewBox="0 0 12 12" aria-hidden="true">' +
+        '<path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z"></path>' +
+      '</svg>'
+    );
+    $controls.append($pillsWrap, $playPauseBtn);
+    var $stageWrap = $root.find('.showcase-stage-wrap');
+    ($stageWrap.length ? $stageWrap : $root).append($controls);
+
     function shouldAnimate() {
-      // Animate when in the center viewport band OR directly hovered by the user
-      return !prefersReducedMotion && (isInBand || isHovered);
+      // Animate when in the center viewport band OR directly hovered (unless paused globally or via pill)
+      return !prefersReducedMotion && !globalPaused && !pillPaused && (isInBand || isHovered);
     }
+
+    function clearPillResumeTimer() {
+      if (pillResumeTimer) {
+        clearTimeout(pillResumeTimer);
+        pillResumeTimer = null;
+      }
+    }
+
+    function schedulePillResume() {
+      clearPillResumeTimer();
+      pillResumeTimer = setTimeout(function () {
+        pillResumeTimer = null;
+        pillPaused = false;
+        syncRunState();
+      }, CONFIG.pillResumeDelayMs);
+    }
+
+    function updatePills(activeSlideIdx, restartAnim) {
+      var $pills = $pillsWrap.find('.showcase-pill');
+      var perCardMs = CONFIG.growDurationMs + CONFIG.exitDurationMs;
+      $pills.each(function (i) {
+        var $p = $(this);
+        var $fill = $p.find('.showcase-pill-fill');
+        if (i < activeSlideIdx) {
+          $p.addClass('is-done').removeClass('is-active').attr('aria-current', 'false');
+          $fill.css('animation', 'none');
+        } else if (i === activeSlideIdx) {
+          $p.removeClass('is-done').addClass('is-active').attr('aria-current', 'true');
+          if (restartAnim && $fill.length) {
+            $fill.css('animation', 'none');
+            void $fill[0].offsetWidth;
+            $fill.css('--pill-duration', perCardMs + 'ms');
+            $fill.css('animation', '');
+          }
+        } else {
+          $p.removeClass('is-done is-active').attr('aria-current', 'false');
+          $fill.css('animation', 'none');
+        }
+      });
+    }
+
+    function renderPills(items) {
+      $pillsWrap.empty();
+      if (!items || !items.length) return;
+      $.each(items, function (i) {
+        var $pill = $('<button>', {
+          type: 'button',
+          'class': 'showcase-pill',
+          'aria-label': 'Show image ' + (i + 1) + ' of ' + items.length,
+          'aria-current': i === 0 ? 'true' : 'false'
+        }).append($('<span>', { 'class': 'showcase-pill-fill' }));
+
+        $pill.on('mouseenter focus', function () {
+          clearPillResumeTimer();
+          jumpToSlide(i, true);
+        }).on('mouseleave', function () {
+          schedulePillResume();
+        }).on('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          clearPillResumeTimer();
+          jumpToSlide(i, true);
+        });
+
+        $pillsWrap.append($pill);
+      });
+      updatePills(0, true);
+    }
+
+    function jumpToSlide(targetIdx, pauseFromPill) {
+      if (!currentItems.length || targetIdx < 0 || targetIdx >= currentItems.length) return;
+      clearPillResumeTimer();
+      clearTransitionTimers();
+      cancelTopAnim();
+
+      generation += 1;
+      var myGen = generation;
+      isExiting = false;
+      isTransitioning = false;
+      pillPaused = !!pauseFromPill;
+      currentSlideIndex = targetIdx;
+
+      $stage.find('.card-stack').remove();
+      var $newStack = $('<div>', { 'class': 'card-stack' });
+      var newCards = [];
+      usedItems = currentItems.slice(0, targetIdx);
+
+      for (var i = targetIdx; i < currentItems.length; i++) {
+        var item = currentItems[i];
+        var $c = buildCard(item).data('media-item', item);
+        newCards.push($c);
+        $newStack.append($c);
+      }
+      applyDepths(newCards);
+      cards = newCards;
+      currentStackEl = $newStack;
+      $stage.append($newStack);
+
+      updatePills(targetIdx, true);
+      syncRunState();
+      startTopCard(myGen);
+    }
+
+    $playPauseBtn.on('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var nextPaused = !globalPaused;
+      if (!nextPaused) {
+        clearPillResumeTimer();
+        pillPaused = false;
+      }
+      setGlobalPaused(nextPaused);
+    });
 
     function cancelTopAnim() {
       if (topAnim) {
@@ -272,7 +422,7 @@
       if (!usedItems.length || !currentStackEl) return;
       while (usedItems.length) {
         var item = usedItems.shift();
-        var $c = buildCard(item);
+        var $c = buildCard(item).data('media-item', item);
         cards.push($c);
         currentStackEl.append($c);
       }
@@ -375,6 +525,10 @@
           cards = rotated;
           applyDepths(cards);
           isExiting = false;
+          if (currentItems.length) {
+            currentSlideIndex = (currentSlideIndex + 1) % currentItems.length;
+            updatePills(currentSlideIndex, true);
+          }
           startTopCard(myGen);
         };
 
@@ -407,10 +561,15 @@
           isExiting = false;
 
           if (!cards.length) {
-            // Stack finished — advance after a brief pause & title intro
+            if (globalPaused || pillPaused) return;
+            // Stack finished — advance to next set with title intro immediately
             var nextIdx = (activeIndex + 1) % $links.length;
             switchToProject(nextIdx, 'auto-intro');
           } else {
+            if (currentItems.length) {
+              currentSlideIndex = Math.min(currentItems.length - 1, currentSlideIndex + 1);
+              updatePills(currentSlideIndex, true);
+            }
             startTopCard(myGen);
           }
         };
@@ -490,8 +649,11 @@
       applyDepths(newCards);
       cards = newCards;
       usedItems = [];
+      currentItems = items.slice();
+      currentSlideIndex = 0;
       currentStackEl = $newStack;
       $stage.append($newStack);
+      renderPills(currentItems);
 
       var totalStackMs = items.length * (CONFIG.growDurationMs + CONFIG.exitDurationMs);
       resetProgressBar($link, totalStackMs);
@@ -647,10 +809,19 @@
       }
     }
 
+    function syncPlayPauseButton() {
+      $root.toggleClass('is-paused-global', globalPaused);
+      $playPauseBtn
+        .attr('aria-label', globalPaused ? 'Play all showcases' : 'Pause all showcases')
+        .attr('aria-pressed', globalPaused ? 'true' : 'false');
+    }
+
     function syncRunState() {
       var active = shouldAnimate();
-      $root.toggleClass('is-paused', isHovered);
-      $root.toggleClass('is-inactive', !isInBand && !isHovered);
+      $root.toggleClass('is-paused', isHovered || pillPaused || globalPaused);
+      $root.toggleClass('is-cards-paused', pillPaused || globalPaused);
+      $root.toggleClass('is-inactive', !isInBand && !isHovered && !globalPaused);
+      syncPlayPauseButton();
 
       if (active) {
         if (!topAnim && !isExiting && !isTransitioning && cards.length) {
@@ -665,7 +836,7 @@
       }
     }
 
-    // Hover / focus on individual project links
+    // Hover / focus ONLY on individual project links (not the whole section)
     $links.each(function (i) {
       $(this).on('mouseenter focus', function () {
         isHovered = true;
@@ -676,25 +847,15 @@
           switchToProject(i, 'cascade');
           syncRunState();
         }
-      });
-    });
-
-    $root.on('mouseenter', function () {
-      isHovered = true;
-      restoreUsedCards();
-      syncRunState();
-    }).on('mouseleave', function () {
-      isHovered = false;
-      syncRunState();
-    }).on('focusin', function () {
-      isHovered = true;
-      restoreUsedCards();
-      syncRunState();
-    }).on('focusout', function (e) {
-      if (!$root[0].contains(e.relatedTarget)) {
+      }).on('mouseleave', function () {
         isHovered = false;
         syncRunState();
-      }
+      }).on('blur', function (e) {
+        if (!$links.is(e.relatedTarget)) {
+          isHovered = false;
+          syncRunState();
+        }
+      });
     });
 
     switchToProject(0, 'instant');
@@ -704,6 +865,12 @@
       setInBand: function (nextInBand) {
         if (nextInBand === isInBand) return;
         isInBand = nextInBand;
+        syncRunState();
+      },
+      syncGlobalPause: function () {
+        if (globalPaused) {
+          clearPillResumeTimer();
+        }
         syncRunState();
       }
     };
@@ -758,6 +925,7 @@
       var inst = createShowcase($(this));
       if (inst) instances.push(inst);
     });
+    allInstances = instances;
 
     function updateActiveShowcases() {
       var vh = window.innerHeight || $(window).height();
