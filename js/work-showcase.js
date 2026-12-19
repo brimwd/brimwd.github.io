@@ -403,17 +403,6 @@
       };
     }
 
-    function resetProgressBar($link, totalMs) {
-      var $bar = $link.find('.showcase-link-progress');
-      if (!$bar.length) return;
-      $bar.css('animation', 'none');
-      void $bar[0].offsetWidth;
-      if (totalMs) {
-        $bar.css('--showcase-duration', totalMs + 'ms');
-      }
-      $bar.css('animation', '');
-    }
-
     /**
      * Restore any previously-removed cards to the bottom of the current stack
      * so hovering continuously loops through the full set.
@@ -654,9 +643,6 @@
       currentStackEl = $newStack;
       $stage.append($newStack);
       renderPills(currentItems);
-
-      var totalStackMs = items.length * (CONFIG.growDurationMs + CONFIG.exitDurationMs);
-      resetProgressBar($link, totalStackMs);
 
       if (animateEntrance && !prefersReducedMotion && typeof $newStack[0].animate === 'function') {
         isTransitioning = true;
